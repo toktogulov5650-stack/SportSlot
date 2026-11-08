@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SportSlot — прототип дизайна</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --soft:#F6F7FB; --line:#EEF0F6;
+  --ink:#1D1F2B; --ink2:#8A8FA3; --ink3:#C3C7D6;
+  --pri:#6259F2; --pri-g:linear-gradient(155deg,#8B88FF,#5B54F0); --pri-glow:rgba(99,92,245,.5); --pri-l:#ECEBFF;
+  --orange:#FF8A2A;
+  --font:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:#F1F2F7;display:flex;align-items:center;justify-content:center;padding:16px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.phone{width:390px;max-width:100%;height:812px;max-height:calc(100vh - 32px);background:var(--bg);border-radius:46px;box-shadow:0 0 0 8px #1D1F2B,0 0 0 9px #3a3d4d,0 30px 70px rgba(29,31,43,.25);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:26px 22px 120px;display:flex;flex-direction:column;gap:22px;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s var(--ease),transform .3s var(--ease);scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen>*{flex-shrink:0}
+.screen.on{opacity:1;pointer-events:auto;transform:none}
+.screen.full{padding-bottom:130px}
+h1{margin:0;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.08}
+h1.lt{font-weight:300}
+h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px}
+p{margin:0}
+.mu{color:var(--ink2);font-size:13px;font-weight:500}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.top{display:flex;justify-content:space-between;align-items:center}
+.sq{width:48px;height:48px;border-radius:16px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;position:relative;box-shadow:0 4px 14px rgba(29,31,43,.04)}
+.sq.av{background:var(--pri-l);color:var(--pri);font-weight:800;font-size:17px;border:0;cursor:default}
+.sq .dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--pri);border:2px solid #fff}
+.sec{display:flex;justify-content:space-between;align-items:center}
+.sec a{color:var(--ink3);font-size:14px;font-weight:500;cursor:pointer}
+
+.scards{display:flex;gap:14px;overflow-x:auto;margin:-10px -22px;padding:10px 22px 34px;scrollbar-width:none}
+.scards::-webkit-scrollbar{display:none}
+.sc{flex:none;width:152px;height:188px;border-radius:30px;padding:18px;color:#fff;background:var(--g);position:relative;overflow:hidden;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease),opacity .3s;box-shadow:0 10px 24px -10px var(--glow);opacity:.82;transform:scale(.95)}
+.sc.a{opacity:1;transform:none;box-shadow:0 18px 34px -8px var(--glow)}
+.sc small{font-size:13px;font-weight:500;opacity:.9}
+.sc b{display:block;font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:6px}
+.sc .ball{position:absolute;right:-26px;bottom:-26px;width:124px;height:124px;stroke:rgba(255,255,255,.55);stroke-width:1.3;fill:rgba(255,255,255,.12)}
+.sc .mini{position:absolute;top:16px;right:16px;display:flex;gap:3px}
+.sc .mini i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.8)}
+
+.vcard{border:1px solid var(--line);border-radius:28px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff;cursor:pointer;transition:transform .2s var(--ease),box-shadow .2s;box-shadow:0 6px 20px rgba(29,31,43,.03)}
+.vcard:active{transform:scale(.98)}
+.vrow{display:flex;align-items:center;gap:14px}
+.itile{width:54px;height:54px;border-radius:18px;background:var(--l);color:var(--c);display:flex;align-items:center;justify-content:center;flex:none}
+.itile svg{width:28px;height:28px}
+.vrow .g{flex:1;min-width:0}
+.vrow .g h2{font-size:16px}
+.fav{border:0;background:none;color:var(--ink3);cursor:pointer;padding:6px}
+.fav.on{color:var(--c)}
+.fav.on svg{fill:currentColor}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--l);color:var(--c);border-radius:100px;padding:7px 13px;font-size:12px;font-weight:600}
+
+.hero{border-radius:32px;padding:22px;color:#fff;background:var(--g);box-shadow:0 20px 36px -12px var(--glow);position:relative;overflow:hidden;min-height:168px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.hero .ball{position:absolute;right:-30px;top:-20px;width:170px;height:170px;stroke:rgba(255,255,255,.5);stroke-width:1.2;fill:rgba(255,255,255,.12)}
+.hero h1{font-size:28px;position:relative}
+.hero p{opacity:.9;font-size:13px;font-weight:500;position:relative}
+.hero .pr{position:absolute;top:18px;left:22px;background:rgba(255,255,255,.22);backdrop-filter:blur(6px);border-radius:100px;padding:7px 14px;font-size:13px;font-weight:700}
+
+.dates{display:flex;gap:10px;overflow-x:auto;margin:0 -22px;padding:6px 22px 26px;scrollbar-width:none;align-items:flex-start}
+.dates::-webkit-scrollbar{display:none}
+.dates button{flex:none;width:58px;height:72px;border:1px solid var(--line);background:#fff;border-radius:20px;font:600 12px var(--font);color:var(--ink2);cursor:pointer;transition:all .3s var(--ease);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dates button b{font-size:19px;font-weight:700;color:var(--ink)}
+.dates button svg{display:none;width:18px;height:18px;margin-top:6px}
+.dates button.a{height:98px;background:var(--g);border:0;color:rgba(255,255,255,.85);box-shadow:0 14px 26px -8px var(--glow);margin-bottom:-26px}
+.dates button.a b{color:#fff}
+.dates button.a svg{display:block;color:#fff}
+
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slots button{border:1px solid var(--line);background:#fff;border-radius:18px;padding:14px 0;font:600 14px var(--font);color:var(--ink);cursor:pointer;transition:all .2s var(--ease)}
+.slots button:active{transform:scale(.94)}
+.slots button.a{background:var(--g);border-color:transparent;color:#fff;box-shadow:0 12px 22px -8px var(--glow)}
+.slots button.x{background:var(--soft);border-color:transparent;color:var(--ink3);text-decoration:line-through;cursor:default}
+
+.cats{display:flex;gap:12px;overflow-x:auto;margin:0 -22px;padding:4px 22px 10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;width:136px;border:1px solid var(--line);border-radius:24px;padding:14px;display:flex;flex-direction:column;gap:12px;background:#fff;box-shadow:0 8px 20px rgba(29,31,43,.04)}
+.cat .ci{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center}
+.cat .ci svg{width:18px;height:18px}
+.cat b{font-size:13px;font-weight:700;line-height:1.25}
+.cat .bar2{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.cat .bar2 i{display:block;height:100%;background:var(--c);border-radius:2px}
+
+.bar{position:absolute;left:0;right:0;bottom:0;padding:16px 22px 22px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;z-index:3;transform:translateY(130%);transition:transform .35s var(--ease)}
+.bar.show{transform:none}
+.bar .sum{display:flex;flex-direction:column;white-space:nowrap;flex:none}
+.bar .sum b{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.btn{background:var(--g,var(--pri-g));color:#fff;border:0;border-radius:20px;padding:17px;font:700 16px var(--font);cursor:pointer;width:100%;transition:transform .12s var(--ease);box-shadow:0 14px 24px -10px var(--glow,var(--pri-glow))}
+.bar .btn{flex:1}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--soft);color:var(--ink);box-shadow:none}
+
+.nav{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:0 14px 8px;z-index:4;transition:transform .35s var(--ease),opacity .25s}
+.nav.hide{transform:translateY(110%);opacity:0;pointer-events:none}
+.nav button{position:relative;flex:1;border:0;background:none;color:var(--ink3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:color .25s}
+.nav button svg{width:26px;height:26px}
+.nav button.a{color:var(--pri)}
+.nav button.a::before{content:"";position:absolute;top:-1px;left:50%;width:22px;height:9px;margin-left:-11px;background:var(--orange);border-radius:0 0 12px 12px;box-shadow:0 4px 10px rgba(255,138,42,.45)}
+.nav button .nd{position:absolute;top:26px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--orange);border:2px solid #fff}
+
+.sheetbg{position:absolute;inset:0;background:rgba(29,31,43,.4);opacity:0;pointer-events:none;transition:opacity .3s;z-index:6}
+.sheetbg.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:36px 36px 0 0;padding:12px 22px 26px;z-index:7;transform:translateY(105%);transition:transform .4s var(--ease);display:flex;flex-direction:column;gap:16px}
+.sheet.show{transform:none}
+.grabber{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-of-type{border:0}
+.kv span:first-child{color:var(--ink2);font-weight:500}
+.link{border:0;background:none;color:var(--ink2);font:600 14px var(--font);cursor:pointer;padding:6px 0}
+
+.ok{display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto 0;text-align:center}
+.ok .big{width:96px;height:96px;border-radius:34px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 34px -10px var(--glow);animation:pop .55s var(--ease)}
+.ok .big svg{width:44px;height:44px;stroke-width:2.6;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .25s var(--ease) forwards}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.tabs{display:flex;background:var(--soft);border-radius:18px;padding:4px}
+.tabs button{flex:1;border:0;background:none;padding:12px 0;border-radius:14px;font:700 14px var(--font);color:var(--ink2);cursor:pointer;transition:all .2s}
+.tabs button.a{background:#fff;color:var(--ink);box-shadow:0 4px 12px rgba(29,31,43,.08)}
+.status{font-size:12px;font-weight:700;border-radius:100px;padding:6px 12px}
+.status.on{background:#E3F7EC;color:#12A15F}
+.status.off{background:var(--soft);color:var(--ink2)}
+.cancel{border:0;background:#FFEDEF;color:#E5484D;border-radius:100px;padding:8px 16px;font:700 13px var(--font);cursor:pointer}
+.empty{text-align:center;color:var(--ink2);padding:60px 0;font-size:15px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty svg{width:44px;height:44px;stroke:var(--ink3)}
+
+.nrow{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:24px;padding:14px;background:#fff}
+.nrow .g{flex:1}
+.nrow h2{font-size:15px}
+.nrow .tm{font-size:12px;color:var(--ink3);font-weight:600}
+.grp{border:1px solid var(--line);border-radius:26px;overflow:hidden;background:#fff}
+.row{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.row:last-child{border:0}
+.row .g{flex:1}
+.row .ri{width:38px;height:38px;border-radius:13px;background:var(--pri-l);color:var(--pri);display:flex;align-items:center;justify-content:center}
+.row .ri svg{width:20px;height:20px}
+.bigav{width:92px;height:92px;border-radius:32px;background:var(--pri-g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;margin:6px auto 0;box-shadow:0 18px 30px -10px var(--pri-glow)}
+
+.toast{position:absolute;top:18px;left:50%;transform:translate(-50%,-90px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:100px;font-size:14px;font-weight:600;z-index:9;transition:transform .4s var(--ease);white-space:nowrap}
+.toast.show{transform:translate(-50%,0)}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:18px;padding:0 16px;height:52px;color:var(--ink2);background:#fff;box-shadow:0 4px 14px rgba(29,31,43,.04);margin-bottom:-8px}
+.search input{flex:1;border:0;outline:0;background:none;font:500 15px var(--font);color:var(--ink)}
+.search:focus-within{border-color:var(--pri)}
+.slots .gt{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:.4px;text-transform:uppercase;margin-top:6px}
+.slots .gt:first-child{margin-top:0}
+.dates button.full:not(.a){opacity:.45}
+.hint{font-size:12px;font-weight:700;color:var(--c,var(--pri))}
+.btn.danger{background:linear-gradient(155deg,#FF8A8F,#EF4D55);box-shadow:0 14px 24px -10px rgba(239,77,85,.5)}
+.cancel.again{background:var(--l);color:var(--c)}
+.nd{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{border-radius:24px;padding:14px;color:#fff;background:var(--g);box-shadow:0 14px 24px -10px var(--glow)}
+.stat small{font-size:12px;font-weight:500;opacity:.9}
+.stat b{display:block;font-size:28px;font-weight:800;letter-spacing:-.8px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+  <section class="screen on" id="home">
+    <div class="top">
+      <button class="sq" aria-label="Меню"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="8" r="1.2"/><circle cx="8" cy="16" r="1.2"/><circle cx="16" cy="16" r="1.2"/></svg></button>
+      <div class="sq av">А<i class="dot"></i></div>
+    </div>
+    <div><h1 id="hello">Добрый день</h1><h1 class="lt">Айбек</h1><p class="mu" style="margin-top:10px">Забронируй площадку за минуту</p></div>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Поиск площадки или адреса"></label>
+    <div class="scards" id="sports"></div>
+    <div class="sec"><h2 id="vt">Площадки</h2><a id="favf" onclick="favOnly=!favOnly;renderHome()">Избранные</a></div>
+    <div id="venues" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
+  <section class="screen full" id="venue">
+    <div class="top">
+      <button class="sq" onclick="go('home')" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h2>Площадка</h2>
+      <button class="sq" id="v-fav" onclick="toggleFav(venue.id)" aria-label="В избранное"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/></svg></button>
+    </div>
+    <div class="hero" id="v-hero"></div>
+    <div><div class="sec" style="margin-bottom:6px"><h2>Дата</h2><a id="v-month"></a></div><div class="dates" id="dates"></div></div>
+    <div><div class="sec" style="margin-bottom:14px"><h2>Время</h2><a id="v-free" style="color:var(--ink2)"></a></div><div class="slots" id="slots"></div></div>
+    <div><h2 style="margin-bottom:12px">О площадке</h2><div class="cats" id="cats"></div></div>
+  </section>
+
+  <section class="screen" id="done">
+    <div class="ok">
+      <div class="big"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h1 style="font-size:30px">Забронировано</h1>
+      <div class="grp" id="d-text" style="width:100%;padding:0 18px;text-align:left"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <button class="btn" onclick="go('mine')">Мои брони</button>
+      <button class="btn ghost" onclick="go('home')">На главную</button>
+    </div>
+  </section>
+
+  <section class="screen" id="mine">
+    <h1>Мои брони</h1>
+    <div class="tabs"><button id="t-a" class="a" onclick="mineTab=true;renderMine()">Активные</button><button id="t-h" onclick="mineTab=false;renderMine()">История</button></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+
+  <section class="screen" id="notes">
+    <h1>Уведомления</h1>
+    <div style="display:flex;flex-direction:column;gap:12px" id="nlist"></div>
+  </section>
+
+  <section class="screen" id="profile">
+    <div class="bigav">А</div>
+    <div style="text-align:center"><h1 style="font-size:26px">Айбек</h1><p class="mu" style="margin-top:6px">+996 555 123 456</p></div>
+    <div class="stats" id="stats"></div>
+    <div class="grp">
+      <div class="row"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="g">Личные данные</span><svg viewBox="0 0 24 24" style="color:var(--ink3)"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="row"><span class="ri"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/></svg></span><span class="g">Избранное</span><svg viewBox="0 0 24 24" style="color:var(--ink3)"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="row"><span class="ri"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg></span><span class="g">Помощь</span><svg viewBox="0 0 24 24" style="color:var(--ink3)"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+    <button class="btn ghost" onclick="resetAll()">Сбросить демо-данные</button>
+  </section>
+
+  <div class="bar" id="bar">
+    <div class="sum"><span class="mu" id="b-sub">Итого</span><b id="b-price">0 сом</b><span class="hint" id="b-hint"></span></div>
+    <button class="btn" onclick="openSheet()">Забронировать</button>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button data-t="home" class="a" aria-label="Главная"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/></svg></button>
+    <button data-t="mine" aria-label="Брони"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>
+    <button data-t="notes" aria-label="Уведомления"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg><i class="nd" id="nd"></i></button>
+    <button data-t="profile" aria-label="Профиль"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+  </nav>
+
+  <div class="sheetbg" id="sbg" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const BALL={
+ 'Футбол':'<svg class="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4h-4.4l-1.3-4z"/><path d="M12 8V3M15.5 10.5l5-1.5M14.2 14.5l3 4M9.8 14.5l-3 4M8.5 10.5l-5-1.5"/></svg>',
+ 'Теннис':'<svg class="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M4.5 6.5c4 2 4 9 0 11M19.5 6.5c-4 2-4 9 0 11"/></svg>',
+ 'Волейбол':'<svg class="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3c0 5 3 8 8.5 9M12 3C9 5 7.5 9 8 13M3.5 14c5-1 8 0 11 4"/></svg>',
+ 'Баскетбол':'<svg class="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.5 5.5c3 3 3 10 0 13M18.5 5.5c-3 3-3 10 0 13"/></svg>'
+};
+const ICON=s=>BALL[s].replace(' class="ball"','');
+const META={
+ 'Футбол':{g:'linear-gradient(155deg,#8B88FF,#5B54F0)',glow:'rgba(99,92,245,.5)',c:'#6259F2',l:'#ECEBFF'},
+ 'Теннис':{g:'linear-gradient(155deg,#FFA24A,#FF6B1C)',glow:'rgba(255,122,40,.5)',c:'#FF7A1A',l:'#FFEEDF'},
+ 'Волейбол':{g:'linear-gradient(155deg,#FFC93C,#F29A0A)',glow:'rgba(255,184,40,.55)',c:'#F0A00C',l:'#FFF4D6'},
+ 'Баскетбол':{g:'linear-gradient(155deg,#FF8FB0,#F2557F)',glow:'rgba(242,85,127,.45)',c:'#EE4D79',l:'#FFE8EF'}
+};
+const sv=s=>`style="--g:${META[s].g};--glow:${META[s].glow};--c:${META[s].c};--l:${META[s].l}"`;
+const VENUES=[
+ {id:1,sport:'Футбол',name:'Green Arena',addr:'ул. Спортивная, 10',price:1200,rate:4.9,surf:'Газон',cap:'10×10'},
+ {id:2,sport:'Футбол',name:'City Field',addr:'пр. Мира, 5',price:1000,rate:4.6,surf:'Искусств.',cap:'7×7'},
+ {id:3,sport:'Футбол',name:'Mini Stadium',addr:'ул. Ленина, 22',price:1500,rate:4.8,surf:'Газон',cap:'11×11'},
+ {id:4,sport:'Теннис',name:'Tennis Hall',addr:'ул. Токтогула, 8',price:900,rate:4.7,surf:'Хард',cap:'2–4'},
+ {id:5,sport:'Волейбол',name:'Sport Hall',addr:'ул. Абая, 14',price:1500,rate:4.5,surf:'Паркет',cap:'6×6'},
+ {id:6,sport:'Баскетбол',name:'Hoop Center',addr:'пр. Чуй, 120',price:1100,rate:4.8,surf:'Паркет',cap:'5×5'}
+];
+const SPORTS=Object.keys(META);
+const HOURS=[10,11,12,13,14,15,16,17,18,19,20,21];
+const GROUPS=[['Утро',10,12],['День',12,17],['Вечер',17,22]];
+const MAXH=4, CANCEL_BEFORE_MIN=60;
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MONTHS_N=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DAYS=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const $=id=>document.getElementById(id);
+const BOOK='<svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 011 1v15l-6-4-6 4V5a1 1 0 011-1z"/></svg>';
+
+const dayObj=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d};
+const dkOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fromDk=dk=>{const [y,m,d]=dk.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=d=>d.getDate()+' '+MONTHS[d.getMonth()];
+const hh=h=>String(h).padStart(2,'0')+':00';
+const money=n=>n.toLocaleString('ru-RU').replace(/ /g,' ')+' сом';
+const hoursWord=n=>n===1?'час':n<5?'часа':'часов';
+const rnd=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%100};
+
+/* ---------- состояние и хранение ---------- */
+let sport='Футбол',venue=null,dateI=0,sel=[],tab='home',mineTab=true,query='',favOnly=false;
+let favs=new Set([4]),bookings=[],notes=[],unread=false;
+const KEY='sportslot.v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({bookings,notes,unread,favs:[...favs]}))}catch(e){}}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s){bookings=s.bookings||[];notes=s.notes||[];unread=!!s.unread;favs=new Set(s.favs||[]);return}}catch(e){}
+  const old=dkOf(dayObj(-3)),old2=dkOf(dayObj(-9));
+  bookings=[
+   {id:'b1',code:'SS-2041',venueId:4,sport:'Теннис',dk:old,hours:[20],price:900,status:'active'},
+   {id:'b2',code:'SS-1187',venueId:1,sport:'Футбол',dk:old2,hours:[18,19],price:2400,status:'cancelled'}
+  ];
+  notes=[{t:'Добро пожаловать',d:'Выберите площадку и забронируйте время',s:'Футбол',at:Date.now()-3600e3}];
+  unread=true;
+}
+const vById=id=>VENUES.find(v=>v.id===id);
+const startMs=b=>{const d=fromDk(b.dk);d.setHours(b.hours[0]);return d.getTime()};
+const endMs=b=>{const d=fromDk(b.dk);d.setHours(b.hours[b.hours.length-1]+1);return d.getTime()};
+const isUpcoming=b=>b.status==='active'&&endMs(b)>Date.now();
+
+/* ---------- доступность ---------- */
+const othersBusy=(v,dk,h)=>rnd(v+dk+h)<(h>=18?42:22);
+const mineBusy=(v,dk,h)=>bookings.some(b=>b.status==='active'&&b.venueId===v&&b.dk===dk&&b.hours.includes(h));
+function isBusy(v,i,h){
+  if(i===0&&h<=new Date().getHours())return true;
+  const dk=dkOf(dayObj(i));return othersBusy(v,dk,h)||mineBusy(v,dk,h);
+}
+const freeCount=(v,i)=>HOURS.filter(h=>!isBusy(v,i,h)).length;
+function nextFree(v){
+  for(let i=0;i<7;i++)for(const h of HOURS)if(!isBusy(v,i,h)){
+    const d=dayObj(i);return (i===0?'Сегодня':i===1?'Завтра':fmt(d))+' '+hh(h)}
+  return null;
+}
+const overlaps=(dk,hours)=>bookings.some(b=>b.status==='active'&&b.dk===dk&&b.hours.some(h=>hours.includes(h)));
+
+/* ---------- общее ---------- */
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2200)}
+function go(s){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===s));
+  if(['home','mine','notes','profile'].includes(s))tab=s;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('a',b.dataset.t===tab));
+  $('nav').classList.toggle('hide',s==='venue'||s==='done');
+  $('bar').classList.toggle('show',s==='venue'&&sel.length>0);
+  if(s==='home')renderHome();
+  if(s==='mine')renderMine();
+  if(s==='notes'){renderNotes();unread=false;save()}
+  if(s==='profile')renderProfile();
+  $('nd').style.display=unread?'block':'none';
+  $(s).scrollTop=0;
+}
+function pushNote(t,d,s){notes.unshift({t,d,s,at:Date.now()});notes=notes.slice(0,20);unread=true;save();$('nd').style.display='block'}
+const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'Сейчас':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'};
+
+/* ---------- главная ---------- */
+function renderHome(){
+  $('sports').innerHTML=SPORTS.map(s=>{const n=VENUES.filter(v=>v.sport===s).length;return `<div class="sc ${s===sport&&!favOnly?'a':''}" ${sv(s)} onclick="sport='${s}';favOnly=false;renderHome()"><small>${s}</small><b>${n}</b><small>${n===1?'площадка':'площадки'}</small><span class="mini"><i></i><i></i></span>${BALL[s]}</div>`}).join('');
+  const q=query.trim().toLowerCase();
+  let list=VENUES;
+  if(favOnly)list=list.filter(v=>favs.has(v.id));
+  else if(!q)list=list.filter(v=>v.sport===sport);
+  if(q)list=list.filter(v=>(v.name+' '+v.addr+' '+v.sport).toLowerCase().includes(q));
+  $('vt').textContent=q?'Результаты':favOnly?'Избранное':'Площадки · '+sport.toLowerCase();
+  $('favf').textContent=favOnly?'Все':'Избранные';
+  $('favf').style.color=favOnly?'var(--pri)':'';
+  $('venues').innerHTML=list.length?list.map(v=>{
+    const nf=nextFree(v.id);
+    return `<div class="vcard" ${sv(v.sport)} onclick="openVenue(${v.id})"><div class="vrow"><div class="itile">${ICON(v.sport)}</div><div class="g"><h2>${v.name}</h2><p class="mu" style="margin-top:3px">${v.addr} · ★ ${v.rate}</p></div><button class="fav ${favs.has(v.id)?'on':''}" aria-label="В избранное" onclick="event.stopPropagation();toggleFav(${v.id})">${BOOK}</button></div><div class="tags"><span class="tag">${nf?'Свободно: '+nf:'Нет мест на неделю'}</span><span class="tag">${v.price} сом/ч</span></div></div>`}).join('')
+   :`<div class="empty"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>${favOnly?'В избранном пока пусто':'Ничего не найдено'}</div>`;
+}
+function toggleFav(id){
+  favs.has(id)?favs.delete(id):favs.add(id);save();
+  if(tab==='home'&&$('home').classList.contains('on'))renderHome();
+  if(venue)renderFav();
+  toast(favs.has(id)?'Добавлено в избранное':'Убрано из избранного');
+}
+function renderFav(){const b=$('v-fav'),on=favs.has(venue.id);b.style.color=on?META[venue.sport].c:'';b.querySelector('svg').style.fill=on?'currentColor':'none'}
+
+/* ---------- площадка ---------- */
+function openVenue(id,i=0){
+  venue=vById(id);dateI=i;sel=[];
+  const m=META[venue.sport];
+  const st=`--g:${m.g};--glow:${m.glow};--c:${m.c};--l:${m.l}`;
+  $('venue').setAttribute('style',st);$('bar').setAttribute('style',st);
+  $('v-hero').innerHTML=`${BALL[venue.sport]}<span class="pr">${venue.price} сом/ч</span><h1>${venue.name}</h1><p>${venue.addr} · ★ ${venue.rate}</p>`;
+  $('cats').innerHTML=[
+   ['Покрытие',venue.surf,85,'#6259F2','<path d="M3 17c3-3 6-3 9 0s6 3 9 0M3 11c3-3 6-3 9 0s6 3 9 0"/>'],
+   ['Работает','10:00–22:00',70,'#FF7A1A','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+   ['Формат',venue.cap,60,'#F0A00C','<circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/>'],
+   ['Рейтинг',venue.rate+' из 5',Math.round(venue.rate*20),'#EE4D79','<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17l-5.6 3.2 1.2-6.3L3 9.6l6.3-.8z"/>']
+  ].map(c=>`<div class="cat" style="--c:${c[3]}"><div class="ci"><svg viewBox="0 0 24 24">${c[4]}</svg></div><b>${c[0]}<br><span style="font-weight:500;color:var(--ink2)">${c[1]}</span></b><div class="bar2"><i style="width:${c[2]}%"></i></div></div>`).join('');
+  renderFav();renderDates();renderSlots();go('venue');
+}
+function pickDate(i){dateI=i;sel=[];renderDates();renderSlots()}
+function renderDates(){
+  const d0=dayObj(dateI);$('v-month').textContent=MONTHS_N[d0.getMonth()]+' '+d0.getFullYear();
+  $('dates').innerHTML=Array.from({length:14},(_,i)=>{const d=dayObj(i);const full=freeCount(venue.id,i)===0;
+    return `<button class="${i===dateI?'a':''} ${full?'full':''}" onclick="pickDate(${i})"><b>${d.getDate()}</b>${i===0?'Сег':DAYS[d.getDay()]}<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`}).join('');
+}
+function pickHour(h){
+  const lo=sel[0],hi=sel[sel.length-1];
+  if(!sel.length||h<lo-1||h>hi+1)sel=[h];
+  else if(h===lo-1||h===hi+1){
+    if(sel.length>=MAXH){toast('Максимум '+MAXH+' часа подряд');return}
+    h<lo?sel.unshift(h):sel.push(h);
+  }else if(sel.includes(h)){
+    if(sel.length>1&&(h===lo||h===hi))sel=sel.filter(x=>x!==h);else sel=[h];
+  }
+  renderSlots();
+}
+function renderSlots(){
+  const free=freeCount(venue.id,dateI);
+  $('v-free').textContent=free?'Свободно: '+free:'Мест нет';
+  if(!free){
+    $('slots').innerHTML=`<div class="empty" style="grid-column:1/-1;padding:30px 0"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>На этот день всё занято<button class="btn" style="width:auto;padding:12px 22px;font-size:14px" onclick="pickDate(${Math.min(dateI+1,13)})">Следующий день</button></div>`;
+  }else{
+    $('slots').innerHTML=GROUPS.map(([name,a,b])=>`<div class="gt">${name}</div>`+HOURS.filter(h=>h>=a&&h<b).map(h=>{
+      const busy=isBusy(venue.id,dateI,h);
+      return `<button class="${busy?'x':''} ${sel.includes(h)?'a':''}" ${busy?'disabled':''} onclick="pickHour(${h})">${hh(h)}</button>`}).join('')).join('');
+  }
+  if(sel.length){
+    const n=sel.length;
+    $('b-sub').textContent=fmt(dayObj(dateI))+' · '+hh(sel[0])+'–'+hh(sel[n-1]+1);
+    $('b-price').textContent=money(venue.price*n);
+    $('b-hint').textContent=n+' '+hoursWord(n);
+  }
+  $('bar').classList.toggle('show',sel.length>0);
+}
+
+/* ---------- бронирование ---------- */
+function sheet(html){
+  const m=META[venue?venue.sport:'Футбол'];
+  $('sheet').setAttribute('style',`--g:${m.g};--glow:${m.glow}`);
+  $('sheet').innerHTML='<div class="grabber"></div>'+html;
+  $('sbg').classList.add('show');$('sheet').classList.add('show');
+}
+function closeSheet(){$('sbg').classList.remove('show');$('sheet').classList.remove('show')}
+function openSheet(){
+  if(!sel.length)return;
+  const n=sel.length;
+  sheet(`<h1 style="font-size:26px">Подтвердите бронь</h1><div>
+    <div class="kv"><span>Площадка</span><b>${venue.name}</b></div>
+    <div class="kv"><span>Дата</span><b>${fmt(dayObj(dateI))}</b></div>
+    <div class="kv"><span>Время</span><b>${hh(sel[0])}–${hh(sel[n-1]+1)} · ${n} ${hoursWord(n)}</b></div>
+    <div class="kv"><span>К оплате на месте</span><b>${money(venue.price*n)}</b></div></div>
+    <button class="btn" onclick="confirmBooking()">Подтвердить</button>
+    <button class="link" style="align-self:center" onclick="closeSheet()">Отмена</button>`);
+}
+function confirmBooking(){
+  const dk=dkOf(dayObj(dateI));
+  if(sel.some(h=>isBusy(venue.id,dateI,h))){closeSheet();toast('Это время только что заняли');sel=[];renderSlots();return}
+  if(overlaps(dk,sel)){closeSheet();toast('У вас уже есть бронь на это время');return}
+  const n=sel.length;
+  const b={id:'b'+Date.now(),code:'SS-'+(1000+Math.floor(Math.random()*9000)),venueId:venue.id,sport:venue.sport,dk,hours:[...sel],price:venue.price*n,status:'active'};
+  bookings.unshift(b);
+  pushNote('Бронь подтверждена',venue.name+', '+fmt(dayObj(dateI))+', '+hh(sel[0]),venue.sport);
+  save();
+  const m=META[venue.sport];$('done').setAttribute('style',`--g:${m.g};--glow:${m.glow};--c:${m.c};--l:${m.l}`);
+  $('d-text').innerHTML=`<div class="kv"><span>Код брони</span><b>${b.code}</b></div><div class="kv"><span>Площадка</span><b>${venue.name}</b></div><div class="kv"><span>Когда</span><b>${fmt(dayObj(dateI))}, ${hh(sel[0])}–${hh(sel[n-1]+1)}</b></div><div class="kv"><span>Сумма</span><b>${money(b.price)}</b></div>`;
+  closeSheet();sel=[];go('done');
+}
+
+/* ---------- мои брони ---------- */
+function renderMine(){
+  $('t-a').classList.toggle('a',mineTab);$('t-h').classList.toggle('a',!mineTab);
+  const items=bookings.filter(b=>isUpcoming(b)===mineTab).sort((a,b)=>mineTab?startMs(a)-startMs(b):startMs(b)-startMs(a));
+  $('t-a').textContent='Активные'+(bookings.filter(isUpcoming).length?' · '+bookings.filter(isUpcoming).length:'');
+  $('list').innerHTML=items.length?items.map(b=>{
+    const v=vById(b.venueId),n=b.hours.length,d=fromDk(b.dk);
+    const up=isUpcoming(b),cancelled=b.status==='cancelled';
+    const label=cancelled?'Отменена':up?'Активна':'Завершена';
+    return `<div class="vcard" style="cursor:default;--c:${META[b.sport].c};--l:${META[b.sport].l};--g:${META[b.sport].g};--glow:${META[b.sport].glow}">
+      <div class="vrow"><div class="itile">${ICON(b.sport)}</div><div class="g"><h2 style="${up?'':'color:var(--ink2)'}">${v.name}</h2><p class="mu" style="margin-top:3px">${fmt(d)}<br><span style="white-space:nowrap">${hh(b.hours[0])}–${hh(b.hours[n-1]+1)} · ${n} ${hoursWord(n)}</span></p></div><span class="status ${up?'on':'off'}">${label}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="tags"><span class="tag">${b.code}</span><span class="tag">${money(b.price)}</span></div>
+      ${up?`<button class="cancel" onclick="askCancel('${b.id}')">Отменить</button>`:`<button class="cancel again" onclick="openVenue(${b.venueId})">Повторить</button>`}</div></div>`}).join('')
+   :`<div class="empty"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>${mineTab?'Активных броней нет':'История пуста'}${mineTab?'<button class="btn" style="width:auto;padding:12px 22px;font-size:14px" onclick="go(\'home\')">Найти площадку</button>':''}</div>`;
+}
+function askCancel(id){
+  const b=bookings.find(x=>x.id===id);if(!b)return;
+  const mins=(startMs(b)-Date.now())/6e4;
+  venue=vById(b.venueId);
+  if(mins<CANCEL_BEFORE_MIN){toast('Отмена возможна не позже чем за 1 час');return}
+  sheet(`<h1 style="font-size:26px">Отменить бронь?</h1><p class="mu" style="line-height:1.6">${venue.name}, ${fmt(fromDk(b.dk))}, ${hh(b.hours[0])}–${hh(b.hours[b.hours.length-1]+1)}. Время снова станет доступным для других.</p>
+    <button class="btn danger" onclick="doCancel('${id}')">Да, отменить</button>
+    <button class="link" style="align-self:center" onclick="closeSheet()">Оставить</button>`);
+}
+function doCancel(id){
+  const b=bookings.find(x=>x.id===id);b.status='cancelled';
+  pushNote('Бронь отменена',vById(b.venueId).name+', '+fmt(fromDk(b.dk))+', '+hh(b.hours[0]),b.sport);
+  save();closeSheet();renderMine();toast('Бронь отменена');
+}
+
+/* ---------- уведомления и профиль ---------- */
+function renderNotes(){
+  $('nlist').innerHTML=notes.length?notes.map(n=>`<div class="nrow" style="--c:${META[n.s].c};--l:${META[n.s].l}"><div class="itile" style="width:48px;height:48px;border-radius:16px">${ICON(n.s)}</div><div class="g"><h2>${n.t}</h2><p class="mu" style="margin-top:3px">${n.d}</p></div><span class="tm">${ago(n.at)}</span></div>`).join(''):'<div class="empty"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg>Пока тишина</div>';
+}
+function renderProfile(){
+  const done=bookings.filter(b=>b.status==='active');
+  const hrs=done.reduce((s,b)=>s+b.hours.length,0);
+  const cnt={};done.forEach(b=>cnt[b.sport]=(cnt[b.sport]||0)+1);
+  const fav=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'—';
+  const st=[['Броней',done.length,META['Футбол'].g,META['Футбол'].glow],['Часов',hrs,META['Теннис'].g,META['Теннис'].glow],['Любимый',fav,META['Волейбол'].g,META['Волейбол'].glow]];
+  $('stats').innerHTML=st.map(s=>`<div class="stat" style="--g:${s[2]};--glow:${s[3]}"><small>${s[0]}</small><b style="${String(s[1]).length>4?'font-size:16px;margin-top:10px':''}">${s[1]}</b></div>`).join('');
+}
+function resetAll(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+
+/* ---------- запуск ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+$('q').oninput=e=>{query=e.target.value;renderHome()};
+const hr=new Date().getHours();$('hello').textContent=hr<6?'Доброй ночи':hr<12?'Доброе утро':hr<18?'Добрый день':'Добрый вечер';
+load();renderHome();$('nd').style.display=unread?'block':'none';
+</script>
+</body>
+</html>
