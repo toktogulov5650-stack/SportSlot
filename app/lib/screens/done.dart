@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -40,7 +41,7 @@ class DoneScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Забронировано', style: ts(30, w: FontWeight.w800, ls: -0.8)),
+              Text(tr('Забронировано'), style: ts(30, w: FontWeight.w800, ls: -0.8)),
               const SizedBox(height: 18),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -50,18 +51,18 @@ class DoneScreen extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    KV('Код брони', booking.code),
-                    KV('Площадка', venue.name),
-                    KV('Когда',
+                    KV(tr('Код брони'), booking.code),
+                    KV(tr('Площадка'), venue.name),
+                    KV(tr('Когда'),
                         '${fmtDate(booking.day)}, ${hh(booking.hours.first)}–${hh(booking.hours.last + 1)}'),
-                    KV('Продолжительность', '$n ${hoursWord(n)}'),
-                    KV('Сумма', money(booking.price), last: true),
+                    KV(tr('Продолжительность'), '$n ${hoursWord(n)}'),
+                    KV(tr('Сумма'), money(booking.price), last: true),
                   ],
                 ),
               ),
               const Spacer(),
               GradBtn(
-                text: 'Мои брони',
+                text: tr('Мои брони'),
                 gradient: m.g,
                 glow: m.glow,
                 onTap: () {
@@ -71,7 +72,7 @@ class DoneScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               SoftBtn(
-                text: 'На главную',
+                text: tr('На главную'),
                 onTap: () {
                   store.tab.value = 0;
                   Navigator.popUntil(context, (r) => r.isFirst);

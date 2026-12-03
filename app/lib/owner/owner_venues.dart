@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -17,9 +18,9 @@ class OwnerVenuesScreen extends StatelessWidget {
         final list = store.ownerVenues;
         final active = list.where((v) => v.active).length;
         final stats = [
-          ('Площадок', '$active/${list.length}', sportMeta['Футбол']!),
-          ('Сегодня', '${store.ownerTodayCount}', sportMeta['Теннис']!),
-          ('За 7 дней', money(store.ownerWeekRevenue).replaceAll(' сом', ''),
+          (tr('Площадок'), '$active/${list.length}', sportMeta['Футбол']!),
+          (tr('Сегодня'), '${store.ownerTodayCount}', sportMeta['Теннис']!),
+          (tr('За 7 дней'), money(store.ownerWeekRevenue).replaceAll(' сом', ''),
               sportMeta['Волейбол']!),
         ];
         return ListView(
@@ -33,7 +34,7 @@ class OwnerVenuesScreen extends StatelessWidget {
                     height: 52,
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text('Мои площадки',
+                      child: Text(tr('Мои площадки'),
                           style: ts(32, w: FontWeight.w800, ls: -0.8, h: 1.0)),
                     ),
                   ),
@@ -78,7 +79,7 @@ class OwnerVenuesScreen extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => const VenueFormScreen())),
               )
             else ...[
-              const Sec('Все площадки'),
+              Sec(tr('Все площадки')),
               const SizedBox(height: 16),
               for (final v in list) ...[
                 _OwnerVenueCard(v),
@@ -127,10 +128,10 @@ class _Onboarding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = sportMeta['Футбол']!;
-    const steps = [
-      ('Добавьте площадку', 'Название, адрес, цена за час', 'Футбол', Icons.add_business_rounded),
-      ('Настройте расписание', 'Рабочие часы и закрытые слоты', 'Теннис', Icons.event_available_rounded),
-      ('Принимайте брони', 'Игроки бронируют, вы управляете', 'Волейбол', Icons.receipt_long_rounded),
+    final steps = [
+      (tr('Добавьте площадку'), tr('Название, адрес, цена за час'), 'Футбол', Icons.add_business_rounded),
+      (tr('Настройте расписание'), tr('Рабочие часы и закрытые слоты'), 'Теннис', Icons.event_available_rounded),
+      (tr('Принимайте брони'), tr('Игроки бронируют, вы управляете'), 'Волейбол', Icons.receipt_long_rounded),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,11 +165,11 @@ class _Onboarding extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(right: 40),
-                      child: Text('Начните принимать брони',
+                      child: Text(tr('Начните принимать брони'),
                           style: ts(26, w: FontWeight.w800, c: Colors.white, ls: -0.7, h: 1.15)),
                     ),
                     const SizedBox(height: 8),
-                    Text('Добавьте первую площадку, и игроки смогут её забронировать.',
+                    Text(tr('Добавьте первую площадку, и игроки смогут её забронировать.'),
                         style: ts(13, c: Colors.white.withValues(alpha: 0.9), h: 1.5)),
                     const SizedBox(height: 20),
                     GestureDetector(
@@ -184,7 +185,7 @@ class _Onboarding extends StatelessWidget {
                           children: [
                             Icon(Icons.add_rounded, size: 20, color: m.color),
                             const SizedBox(width: 6),
-                            Text('Добавить площадку',
+                            Text(tr('Добавить площадку'),
                                 style: ts(14, w: FontWeight.w800, c: m.color)),
                           ],
                         ),
@@ -196,7 +197,7 @@ class _Onboarding extends StatelessWidget {
             ),
         ),
         const SizedBox(height: 26),
-        const Sec('Как это работает'),
+        Sec(tr('Как это работает')),
         const SizedBox(height: 14),
         for (var i = 0; i < steps.length; i++) ...[
           _step(i + 1, steps[i]),
@@ -294,7 +295,7 @@ class _OwnerVenueCard extends StatelessWidget {
                     final err = await store.setVenueActive(v, on);
                     if (!context.mounted) return;
                     toast(context,
-                        err ?? (on ? 'Площадка видна игрокам' : 'Площадка скрыта'));
+                        err ?? (on ? tr('Площадка видна игрокам') : tr('Площадка скрыта')));
                   },
                 ),
               ],
@@ -306,9 +307,9 @@ class _OwnerVenueCard extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  Tag('${v.price} сом/ч', color: m.color, light: m.light),
+                  Tag('${v.price} ${tr('сом/ч')}', color: m.color, light: m.light),
                   Tag('${hh(v.open)}–${hh(v.close)}', color: m.color, light: m.light),
-                  Tag('Броней впереди: $ahead', color: m.color, light: m.light),
+                  Tag(trf('Броней впереди: {n}', {'n': ahead}), color: m.color, light: m.light),
                 ],
               ),
             ),

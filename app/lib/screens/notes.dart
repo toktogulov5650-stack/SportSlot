@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -14,10 +15,10 @@ class NotesScreen extends StatelessWidget {
       builder: (context, _) => ListView(
         padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
         children: [
-          Text('Уведомления', style: ts(34, w: FontWeight.w800, ls: -1)),
+          Text(tr('Уведомления'), style: ts(34, w: FontWeight.w800, ls: -1)),
           const SizedBox(height: 22),
           if (store.myNotes.isEmpty)
-            const Empty(icon: Icons.notifications_none_rounded, text: 'Пока тишина')
+            Empty(icon: Icons.notifications_none_rounded, text: tr('Пока тишина'))
           else
             for (final n in store.myNotes) ...[
               OutCard(
@@ -29,9 +30,9 @@ class NotesScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(n.title, style: ts(15, w: FontWeight.w700)),
+                          Text(tr(n.title), style: ts(15, w: FontWeight.w700)),
                           const SizedBox(height: 3),
-                          Text(n.text, style: ts(13, c: AppColors.ink2)),
+                          Text(tr(n.text), style: ts(13, c: AppColors.ink2)),
                         ],
                       ),
                     ),

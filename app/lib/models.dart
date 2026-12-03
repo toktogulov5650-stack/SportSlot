@@ -1,3 +1,4 @@
+import 'l10n.dart';
 import 'config.dart';
 
 const sports = ['Футбол', 'Теннис', 'Волейбол', 'Баскетбол'];
@@ -40,6 +41,7 @@ class Venue {
   bool active, favorite;
   NextFree? nextFree;
   String? photoUrl;
+  String phone;
 
   Venue({
     required this.id,
@@ -56,10 +58,11 @@ class Venue {
     this.favorite = false,
     this.nextFree,
     this.photoUrl,
+    this.phone = '',
   });
 
   List<int> get hours => List.generate(close - open, (i) => open + i);
-  String get ratingLabel => rate == 0 ? 'Новая' : '★ $rate';
+  String get ratingLabel => rate == 0 ? tr('Новая') : '★ $rate';
 
   factory Venue.fromJson(Map<String, dynamic> j) {
     final nf = j['next_free'] as Map<String, dynamic>?;
@@ -79,6 +82,7 @@ class Venue {
       favorite: j['is_favorite'] ?? false,
       nextFree: nf == null ? null : NextFree(nf['date'], nf['hour']),
       photoUrl: photo == null ? null : '$apiBaseUrl$photo',
+      phone: (j['phone'] as String?) ?? '',
     );
   }
 }

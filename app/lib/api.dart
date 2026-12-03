@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'l10n.dart';
 import 'config.dart';
 
 class ApiException implements Exception {
@@ -36,7 +37,7 @@ class Api {
       final streamed = await request.send().timeout(const Duration(seconds: 120));
       response = await http.Response.fromStream(streamed);
     } on Exception {
-      throw ApiException('Нет связи с сервером. Проверьте интернет');
+      throw ApiException(tr('Нет связи с сервером. Проверьте интернет'));
     }
 
     dynamic data;
@@ -50,9 +51,11 @@ class Api {
     final code = response.statusCode;
     if (code >= 200 && code < 300) return data;
     if (code == 401 && token != null) {
-      throw ApiException('Войдите заново', unauthorized: true);
+      throw ApiException(tr('Войдите заново'), unauthorized: true);
     }
     final text = data is Map ? (data['error'] ?? data['detail']) : null;
-    throw ApiException(text?.toString() ?? 'Ошибка сервера ($code)');
+    throw ApiException(text != null
+        ? tr(text.toString())
+        : trf('Ошибка сервера ({code})', {'code': code}));
   }
 }

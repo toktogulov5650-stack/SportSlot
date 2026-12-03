@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -20,11 +21,11 @@ void askOwnerCancel(BuildContext context, Booking b) {
       builder: (_, setS) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Отменить бронь?', style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Отменить бронь?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 10),
           Text(
             '${b.userName} · ${b.venueName}, ${fmtDate(b.day)}, '
-            '${hh(b.hours.first)}–${hh(b.hours.last + 1)}. Клиент получит уведомление с причиной.',
+            '${hh(b.hours.first)}–${hh(b.hours.last + 1)}. ${tr('Клиент получит уведомление с причиной.')}',
             style: ts(14, c: AppColors.ink2, h: 1.6),
           ),
           const SizedBox(height: 16),
@@ -33,7 +34,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
             runSpacing: 8,
             children: [
               for (final r in cancelReasons)
-                PickChip(r,
+                PickChip(tr(r),
                     on: reason == r,
                     gradient: sportMeta['Баскетбол']!.g,
                     onTap: () => setS(() => reason = r)),
@@ -45,7 +46,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
               Navigator.pop(sheetCtx);
               final err = await store.cancelByOwner(b, reason);
               if (!context.mounted) return;
-              toast(context, err ?? 'Бронь отменена, клиент уведомлён');
+              toast(context, err ?? tr('Бронь отменена, клиент уведомлён'));
             },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 17),
@@ -61,7 +62,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
                       spreadRadius: -10)
                 ],
               ),
-              child: Text('Да, отменить',
+              child: Text(tr('Да, отменить'),
                   textAlign: TextAlign.center,
                   style: ts(16, w: FontWeight.w700, c: Colors.white)),
             ),
@@ -69,7 +70,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
           const SizedBox(height: 4),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text('Оставить', style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
+            child: Text(tr('Оставить'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],
       ),
@@ -101,7 +102,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
           children: [
-            Text('Брони', style: ts(34, w: FontWeight.w800, ls: -1)),
+            Text(tr('Брони'), style: ts(34, w: FontWeight.w800, ls: -1)),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(4),
@@ -111,8 +112,8 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
               ),
               child: Row(
                 children: [
-                  _tab('Предстоящие${upCount > 0 ? ' · $upCount' : ''}', true),
-                  _tab('История', false),
+                  _tab('${tr('Предстоящие')}${upCount > 0 ? ' · $upCount' : ''}', true),
+                  _tab(tr('История'), false),
                 ],
               ),
             ),
@@ -120,7 +121,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
             if (items.isEmpty)
               Empty(
                 icon: Icons.receipt_long_outlined,
-                text: upcoming ? 'Предстоящих броней нет' : 'История пуста',
+                text: upcoming ? tr('Предстоящих броней нет') : tr('История пуста'),
               )
             else
               for (final b in items) ...[
@@ -169,10 +170,10 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     final up = b.upcoming;
     final cancelled = b.status == 'cancelled';
     final label = cancelled
-        ? (b.cancelledBy == 'owner' ? 'Отменена вами' : 'Отменил клиент')
+        ? (b.cancelledBy == 'owner' ? tr('Отменена вами') : tr('Отменил клиент'))
         : up
-            ? 'Активна'
-            : 'Завершена';
+            ? tr('Активна')
+            : tr('Завершена');
     return OutCard(
       child: Column(
         children: [
@@ -204,7 +205,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                     GestureDetector(
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: b.userEmail));
-                        toast(context, 'Email скопирован');
+                        toast(context, tr('Email скопирован'));
                       },
                       child: Row(
                         children: [
@@ -267,7 +268,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
             const SizedBox(height: 10),
             Align(
               alignment: Alignment.centerLeft,
-              child: Text('Причина: ${b.reason}',
+              child: Text('${tr('Причина: ')}${tr(b.reason!)}',
                   style: ts(12, c: AppColors.ink2)),
             ),
           ],
@@ -293,7 +294,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                       color: AppColors.dangerBg,
                       borderRadius: BorderRadius.circular(100),
                     ),
-                    child: Text('Отменить',
+                    child: Text(tr('Отменить'),
                         style: ts(13, w: FontWeight.w700, c: AppColors.danger)),
                   ),
                 ),

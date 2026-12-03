@@ -486,3 +486,4 @@ class VenueImage extends StatelessWidget {
     );
   }
 }
+

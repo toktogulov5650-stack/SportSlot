@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -21,6 +22,7 @@ class VenueFormScreen extends StatefulWidget {
 class _VenueFormScreenState extends State<VenueFormScreen> {
   late final name = TextEditingController(text: widget.venue?.name ?? '');
   late final addr = TextEditingController(text: widget.venue?.addr ?? '');
+  late final phone = TextEditingController(text: widget.venue?.phone ?? '');
   late final price =
       TextEditingController(text: widget.venue?.price.toString() ?? '');
   late String sport = widget.venue?.sport ?? 'Футбол';
@@ -36,6 +38,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
   void dispose() {
     name.dispose();
     addr.dispose();
+    phone.dispose();
     price.dispose();
     super.dispose();
   }
@@ -71,13 +74,15 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
     final p = int.tryParse(price.text.trim());
     String? err;
     if (name.text.trim().length < 2) {
-      err = 'Введите название площадки';
+      err = tr('Введите название площадки');
     } else if (addr.text.trim().length < 3) {
-      err = 'Введите адрес';
+      err = tr('Введите адрес');
+    } else if (phone.text.replaceAll(RegExp(r'\D'), '').length < 9) {
+      err = tr('Введите номер телефона');
     } else if (p == null || p < 100 || p > 100000) {
-      err = 'Цена за час — от 100 до 100 000 сом';
+      err = tr('Цена за час — от 100 до 100 000 сом');
     } else if (close <= open) {
-      err = 'Время закрытия должно быть позже открытия';
+      err = tr('Время закрытия должно быть позже открытия');
     }
     if (err != null) {
       setState(() => error = err);
@@ -91,6 +96,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       'name': name.text.trim(),
       'sport': sport,
       'address': addr.text.trim(),
+      'phone': phone.text.trim(),
       'price': p,
       'surface': surf,
       'capacity': cap,
@@ -113,8 +119,8 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
     }
     if (!mounted) return;
     final msg = photoError != null
-        ? 'Площадка сохранена, но фото не загрузилось: $photoError'
-        : (edit ? 'Изменения сохранены' : 'Площадка добавлена');
+        ? trf('Площадка сохранена, но фото не загрузилось: {e}', {'e': photoError})
+        : (edit ? tr('Изменения сохранены') : tr('Площадка добавлена'));
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     messenger.showSnackBar(SnackBar(
@@ -135,9 +141,9 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Удалить площадку?', style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Удалить площадку?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 10),
-          Text('«${v.name}» и вся история броней по ней будут удалены без возможности восстановления.',
+          Text(trf('«{name}» и вся история броней по ней будут удалены без возможности восстановления.', {'name': v.name}),
               style: ts(14, c: AppColors.ink2, h: 1.6)),
           const SizedBox(height: 18),
           GestureDetector(
@@ -158,7 +164,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
                     colors: [Color(0xFFFF8A8F), Color(0xFFEF4D55)]),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text('Да, удалить',
+              child: Text(tr('Да, удалить'),
                   textAlign: TextAlign.center,
                   style: ts(16, w: FontWeight.w700, c: Colors.white)),
             ),
@@ -166,7 +172,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
           const SizedBox(height: 4),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text('Оставить', style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
+            child: Text(tr('Оставить'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],
       );
@@ -189,7 +195,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
                   child: const Icon(Icons.chevron_left_rounded,
                       size: 28, color: AppColors.ink),
                 ),
-                Text(edit ? 'Редактирование' : 'Новая площадка',
+                Text(edit ? tr('Редактирование') : tr('Новая площадка'),
                     style: ts(17, w: FontWeight.w700)),
                 const SizedBox(width: 48),
               ],
@@ -226,7 +232,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
                       child: ListenableBuilder(
                         listenable: name,
                         builder: (_, _) => Text(
-                          name.text.trim().isEmpty ? 'Название площадки' : name.text.trim(),
+                          name.text.trim().isEmpty ? tr('Название площадки') : name.text.trim(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: ts(24, w: FontWeight.w800, c: Colors.white, ls: -0.6),
@@ -238,9 +244,9 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            AppField(controller: name, label: 'Название', hint: 'Например, Green Arena'),
+            AppField(controller: name, label: tr('Название'), hint: tr('Например, Green Arena')),
             const SizedBox(height: 16),
-            Text('Вид спорта', style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            Text(tr('Вид спорта'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -254,23 +260,31 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            AppField(controller: addr, label: 'Адрес', hint: 'Улица, дом'),
+            AppField(controller: addr, label: tr('Адрес'), hint: tr('Улица, дом')),
+            const SizedBox(height: 16),
+            AppField(
+              controller: phone,
+              label: tr('Телефон для связи'),
+              hint: '+996 700 123 456',
+              keyboard: TextInputType.phone,
+              maxLength: 20,
+            ),
             const SizedBox(height: 16),
             AppField(
               controller: price,
-              label: 'Цена за час',
-              prefix: 'сом',
+              label: tr('Цена за час'),
+              prefix: tr('сом'),
               hint: '1200',
               keyboard: TextInputType.number,
               maxLength: 6,
             ),
             const SizedBox(height: 16),
-            Text('Рабочее время', style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            Text(tr('Рабочее время'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: _stepper('Открытие', open, 6, 20,
+                  child: _stepper(tr('Открытие'), open, 6, 20,
                       (v) => setState(() {
                             open = v;
                             if (close <= open) close = open + 1;
@@ -278,27 +292,27 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _stepper('Закрытие', close, open + 1, 24,
+                  child: _stepper(tr('Закрытие'), close, open + 1, 24,
                       (v) => setState(() => close = v)),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            Text('Покрытие', style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            Text(tr('Покрытие'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final s in surfaces)
-                  PickChip(s,
+                  PickChip(tr(s),
                       on: surf == s,
                       gradient: m.g,
                       onTap: () => setState(() => surf = s)),
               ],
             ),
             const SizedBox(height: 16),
-            Text('Формат игры', style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            Text(tr('Формат игры'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -312,7 +326,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Фото площадки', style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            Text(tr('Фото площадки'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
             const SizedBox(height: 10),
             _photoBlock(),
             if (error != null) ...[
@@ -339,8 +353,8 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
             const SizedBox(height: 22),
             GradBtn(
               text: saving
-                  ? 'Подождите…'
-                  : (edit ? 'Сохранить' : 'Добавить площадку'),
+                  ? tr('Подождите…')
+                  : (edit ? tr('Сохранить') : tr('Добавить площадку')),
               gradient: m.g,
               glow: m.glow,
               onTap: save,
@@ -350,7 +364,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               Center(
                 child: TextButton(
                   onPressed: askDelete,
-                  child: Text('Удалить площадку',
+                  child: Text(tr('Удалить площадку'),
                       style: ts(14, w: FontWeight.w700, c: AppColors.danger)),
                 ),
               ),
@@ -379,10 +393,10 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               const Icon(Icons.add_photo_alternate_outlined,
                   size: 30, color: AppColors.ink2),
               const SizedBox(height: 8),
-              Text('Добавить фото',
+              Text(tr('Добавить фото'),
                   style: ts(14, w: FontWeight.w700, c: AppColors.ink2)),
               const SizedBox(height: 2),
-              Text('JPG, PNG или WebP, до 5 МБ', style: ts(12, c: AppColors.ink3)),
+              Text(tr('JPG, PNG или WebP, до 5 МБ'), style: ts(12, c: AppColors.ink3)),
             ],
           ),
         ),
@@ -407,9 +421,9 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               bottom: 10,
               child: Row(
                 children: [
-                  _pill('Заменить', Icons.edit_rounded, pickPhoto),
+                  _pill(tr('Заменить'), Icons.edit_rounded, pickPhoto),
                   const SizedBox(width: 8),
-                  _pill('Убрать', Icons.delete_outline_rounded, clearPhoto),
+                  _pill(tr('Убрать'), Icons.delete_outline_rounded, clearPhoto),
                 ],
               ),
             ),

@@ -1,17 +1,28 @@
-# sportslot
+# SportSlot — приложение (Flutter)
 
-A new Flutter project.
+Мобильное и веб-приложение для бронирования спортивных площадок. Интерфейс на кыргызском языке.
+Две роли: **оюнчу** (игрок: ищет площадки, бронирует, звонит владельцу) и **ээси** (владелец: площадки, расписание, брони).
 
-## Getting Started
+Сервер: репозиторий [SportSlot.Backend](https://github.com/toktogulov5650-stack/SportSlot.Backend).
 
-This project is a starting point for a Flutter application.
+## Запуск
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+flutter run -d chrome
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+По умолчанию приложение обращается к серверу из `lib/config.dart`. Чтобы работать со своим сервером:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run -d chrome --dart-define=API_URL=http://127.0.0.1:8000
+```
+
+## Структура
+
+| Папка | Что внутри |
+|---|---|
+| `lib/screens` | экраны игрока |
+| `lib/owner` | экраны владельца |
+| `lib/l10n.dart` | кыргызские переводы (русский текст в коде служит ключом) |
+| `lib/store.dart`, `lib/api.dart` | состояние и запросы к серверу |

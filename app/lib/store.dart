@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n.dart';
 import 'api.dart';
 import 'models.dart';
 
@@ -27,7 +28,7 @@ DateTime dayAt(int offset) {
 
 String dkOf(DateTime d) =>
     '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-String fmtDate(DateTime d) => '${d.day} ${monthsGen[d.month - 1]}';
+String fmtDate(DateTime d) => dateLabel(d, monthsGen);
 String hh(int h) => '${h.toString().padLeft(2, '0')}:00';
 String money(int n) {
   final s = n.toString();
@@ -39,20 +40,15 @@ String money(int n) {
   return '$b сом';
 }
 
-String hoursWord(int n) => n == 1 ? 'час' : (n < 5 ? 'часа' : 'часов');
+String hoursWord(int n) => hoursWordFor(n);
 
 String normEmail(String input) => input.trim().toLowerCase();
 
 bool isValidEmail(String e) =>
     RegExp(r'^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$').hasMatch(e);
 
-String ago(int ms) {
-  final m = ((DateTime.now().millisecondsSinceEpoch - ms) / 60000).round();
-  if (m < 1) return 'Сейчас';
-  if (m < 60) return '$m мин назад';
-  if (m < 1440) return '${(m / 60).round()} ч назад';
-  return '${(m / 1440).round()} дн назад';
-}
+String ago(int ms) =>
+    agoLabel(((DateTime.now().millisecondsSinceEpoch - ms) / 60000).round());
 
 enum SlotState { past, free, blocked, booked }
 
@@ -133,7 +129,7 @@ class AppStore extends ChangeNotifier {
     if (nf == null) return null;
     final d = DateTime.parse(nf.date);
     final diff = DateTime(d.year, d.month, d.day).difference(dayAt(0)).inDays;
-    final label = diff == 0 ? 'Сегодня' : diff == 1 ? 'Завтра' : fmtDate(d);
+    final label = diff == 0 ? tr('Сегодня') : diff == 1 ? tr('Завтра') : fmtDate(d);
     return '$label ${hh(nf.hour)}';
   }
 
@@ -191,9 +187,9 @@ class AppStore extends ChangeNotifier {
   }
 
   String? checkRegistration(String name, String emailInput, String password) {
-    if (name.trim().length < 2) return 'Введите имя';
-    if (!isValidEmail(normEmail(emailInput))) return 'Введите корректный email';
-    if (password.length < 6) return 'Пароль — минимум 6 символов';
+    if (name.trim().length < 2) return tr('Введите имя');
+    if (!isValidEmail(normEmail(emailInput))) return tr('Введите корректный email');
+    if (password.length < 6) return tr('Пароль — минимум 6 символов');
     return null;
   }
 

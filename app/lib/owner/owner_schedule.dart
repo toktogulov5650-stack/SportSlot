@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -24,16 +25,16 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Бронь ${b.code}', style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text('${tr('Бронь')} ${b.code}', style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 8),
-          KV('Клиент', b.userName),
+          KV(tr('Клиент'), b.userName),
           KV('Email', b.userEmail),
-          KV('Время',
+          KV(tr('Время'),
               '${hh(b.hours.first)}–${hh(b.hours.last + 1)} · $n ${hoursWord(n)}'),
-          KV('Сумма', money(b.price), last: true),
+          KV(tr('Сумма'), money(b.price), last: true),
           const SizedBox(height: 16),
           GradBtn(
-            text: 'Отменить бронь',
+            text: tr('Отменить бронь'),
             gradient: const LinearGradient(
                 colors: [Color(0xFFFF8A8F), Color(0xFFEF4D55)]),
             glow: const Color(0x80EF4D55),
@@ -45,7 +46,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
           const SizedBox(height: 4),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text('Закрыть',
+            child: Text(tr('Закрыть'),
                 style: ts(14, w: FontWeight.w600, c: m.color)),
           ),
         ],
@@ -63,10 +64,10 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
             children: [
-              Text('Расписание', style: ts(34, w: FontWeight.w800, ls: -1)),
-              const Empty(
+              Text(tr('Расписание'), style: ts(34, w: FontWeight.w800, ls: -1)),
+              Empty(
                 icon: Icons.event_busy_outlined,
-                text: 'Сначала добавьте площадку',
+                text: tr('Сначала добавьте площадку'),
               ),
             ],
           );
@@ -91,7 +92,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
           children: [
-            Text('Расписание', style: ts(34, w: FontWeight.w800, ls: -1)),
+            Text(tr('Расписание'), style: ts(34, w: FontWeight.w800, ls: -1)),
             const SizedBox(height: 18),
             SizedBox(
               height: 42,
@@ -109,11 +110,11 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             _dates(m),
             Row(
               children: [
-                _stat('Занято', '$booked', m.color),
+                _stat(tr('Занято'), '$booked', m.color),
                 const SizedBox(width: 10),
-                _stat('Закрыто', '$blocked', AppColors.ink2),
+                _stat(tr('Закрыто'), '$blocked', AppColors.ink2),
                 const SizedBox(width: 10),
-                _stat('Свободно', '$free', AppColors.success),
+                _stat(tr('Свободно'), '$free', AppColors.success),
               ],
             ),
             const SizedBox(height: 22),
@@ -125,7 +126,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                   color: AppColors.soft,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Text('Площадка скрыта от игроков. Включите её на вкладке «Площадки».',
+                child: Text(tr('Площадка скрыта от игроков. Включите её на вкладке «Площадки».'),
                     style: ts(13, c: AppColors.ink2)),
               ),
             if (!loaded)
@@ -148,8 +149,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                 );
               }),
             const SizedBox(height: 18),
-            Text('Нажмите на свободный час, чтобы закрыть его (ремонт, личная игра). '
-                'Нажмите на занятый, чтобы увидеть бронь.',
+            Text(tr('Нажмите на свободный час, чтобы закрыть его (ремонт, личная игра). Нажмите на занятый, чтобы увидеть бронь.'),
                 style: ts(12, c: AppColors.ink2, h: 1.5)),
           ],
         );
@@ -215,7 +215,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
                       Text('${d.day}',
                           style: ts(19, w: FontWeight.w700,
                               c: on ? Colors.white : AppColors.ink)),
-                      Text(i == 0 ? 'Сег' : weekdays[d.weekday - 1],
+                      Text(i == 0 ? tr('Сег') : weekdayName(d.weekday, weekdays),
                           style: ts(12, w: FontWeight.w600,
                               c: on ? Colors.white.withValues(alpha: 0.85) : AppColors.ink2)),
                     ],
@@ -230,7 +230,7 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
   Widget _slot(Venue v, int h, double w, SportMeta m) {
     final info = store.slotInfo(v.id, day, h);
     final st = info?.state ?? SlotState.past;
-    final clientName = info?.userName ?? 'Занято';
+    final clientName = info?.userName ?? tr('Занято');
     Color bg;
     Color fg;
     Widget? sub;
@@ -259,12 +259,12 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
             final err = await store.toggleBlock(v, day, h);
             if (!mounted) return;
             toast(context,
-                err ?? (st == SlotState.free ? 'Час закрыт для броней' : 'Час снова открыт'));
+                err ?? (st == SlotState.free ? tr('Час закрыт для броней') : tr('Час снова открыт')));
           },
         SlotState.booked => () {
             final b = store.bookingById(info?.bookingId);
             if (b == null) {
-              toast(context, 'Потяните вниз на вкладке «Брони», чтобы обновить данные');
+              toast(context, tr('Потяните вниз на вкладке «Брони», чтобы обновить данные'));
               return;
             }
             showBooking(b);

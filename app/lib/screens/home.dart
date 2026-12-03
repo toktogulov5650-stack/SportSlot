@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -19,10 +20,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String get hello {
     final h = DateTime.now().hour;
-    if (h < 6) return 'Доброй ночи';
-    if (h < 12) return 'Доброе утро';
-    if (h < 18) return 'Добрый день';
-    return 'Добрый вечер';
+    if (h < 6) return tr('Доброй ночи');
+    if (h < 12) return tr('Доброе утро');
+    if (h < 18) return tr('Добрый день');
+    return tr('Добрый вечер');
   }
 
   @override
@@ -36,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
         } else {
           list = list.where((v) => v.sport == sport).toList();
         }
-        final title = favOnly ? 'Избранное' : 'Площадки · ${sport.toLowerCase()}';
+        final title = favOnly ? tr('Избранное') : '${tr('Площадки')} · ${sport.toLowerCase()}';
 
         final next = store.myBookings.where((b) => b.upcoming).toList()
           ..sort((a, b) => a.start.compareTo(b.start));
@@ -75,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             Sec(
               title,
-              action: favOnly ? 'Все' : 'Избранные',
+              action: favOnly ? tr('Все') : tr('Избранные'),
               actionColor: favOnly ? AppColors.pri : AppColors.ink3,
               onAction: () => setState(() => favOnly = !favOnly),
             ),
@@ -93,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.cloud_off_rounded,
                 text: store.error!,
                 action: GradBtn(
-                  text: 'Повторить',
+                  text: tr('Повторить'),
                   gradient: sportMeta['Футбол']!.g,
                   glow: sportMeta['Футбол']!.glow,
                   expand: false,
@@ -104,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
             else if (list.isEmpty)
               Empty(
                 icon: Icons.search_rounded,
-                text: favOnly ? 'В избранном пока пусто' : 'Ничего не найдено',
+                text: favOnly ? tr('В избранном пока пусто') : tr('Ничего не найдено'),
               )
             else
               for (final v in list) ...[
@@ -128,7 +129,7 @@ class _NextBooking extends StatelessWidget {
     final m = sportMeta[b.sport]!;
     final today = b.dk == dkOf(dayAt(0));
     final tomorrow = b.dk == dkOf(dayAt(1));
-    final when = today ? 'Сегодня' : tomorrow ? 'Завтра' : fmtDate(b.day);
+    final when = today ? tr('Сегодня') : tomorrow ? tr('Завтра') : fmtDate(b.day);
     return GestureDetector(
       onTap: () => store.tab.value = 1,
       child: Container(
@@ -160,7 +161,7 @@ class _NextBooking extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Ближайшая бронь',
+                  Text(tr('Ближайшая бронь'),
                       style: ts(12, c: Colors.white.withValues(alpha: 0.85))),
                   const SizedBox(height: 2),
                   Text(b.venueName,
@@ -231,7 +232,7 @@ class _SportCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text('$n',
                             style: ts(34, w: FontWeight.w800, c: Colors.white, ls: -1)),
-                        Text(n == 1 ? 'площадка' : 'площадки',
+                        Text(n == 1 ? tr('площадка') : tr('площадки'),
                             style: ts(13, c: Colors.white.withValues(alpha: 0.92))),
                       ],
                     ),
@@ -284,8 +285,8 @@ class _VenueCard extends StatelessWidget {
                 onTap: () {
                   store.toggleFav(v.id);
                   toast(context, store.favs.contains(v.id)
-                      ? 'Добавлено в избранное'
-                      : 'Убрано из избранного');
+                      ? tr('Добавлено в избранное')
+                      : tr('Убрано из избранного'));
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(6),
@@ -300,9 +301,9 @@ class _VenueCard extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              Tag(nf != null ? 'Свободно: $nf' : 'Нет мест на неделю',
+              Tag(nf != null ? trf('Свободно: {n}', {'n': nf}) : tr('Нет мест на неделю'),
                   color: m.color, light: m.light),
-              Tag('${v.price} сом/ч', color: m.color, light: m.light),
+              Tag('${v.price} ${tr('сом/ч')}', color: m.color, light: m.light),
             ],
           ),
         ],
