@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n.dart';
+import '../motion.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -13,15 +14,21 @@ class NotesScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) => ListView(
-        padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+        padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
         children: [
-          Text(tr('Уведомления'), style: ts(34, w: FontWeight.w800, ls: -1)),
+          Text(tr('Уведомления'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
           const SizedBox(height: 22),
           if (store.myNotes.isEmpty)
-            Empty(icon: Icons.notifications_none_rounded, text: tr('Пока тишина'))
+            Empty(
+              icon: Icons.notifications_none_rounded,
+              text: tr('Пока тишина'),
+              hint: tr('Здесь появятся брони и новости'),
+            )
           else
-            for (final n in store.myNotes) ...[
-              OutCard(
+            for (final (i, n) in store.myNotes.indexed) ...[
+              FadeSlideIn(
+                index: i,
+                child: OutCard(
                 child: Row(
                   children: [
                     IconTile(sportMeta[n.sport]!, size: 48),
@@ -37,9 +44,10 @@ class NotesScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(ago(n.at), style: ts(12, w: FontWeight.w600, c: AppColors.ink3)),
+                    Text(ago(n.at), style: ts(12, w: FontWeight.w600, c: AppColors.ink2)),
                   ],
                 ),
+              ),
               ),
               const SizedBox(height: 12),
             ],

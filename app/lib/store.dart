@@ -87,6 +87,9 @@ class AppStore extends ChangeNotifier {
 
   List<Booking> bookings = [];
   List<Note> notes = [];
+  List<Tournament> tournaments = [];
+  List<Chat> chats = [];
+  Timer? _chatTimer;
 
   final Map<String, List<SlotInfo>> _slots = {};
   final Set<String> _loadingSlots = {};
@@ -105,6 +108,7 @@ class AppStore extends ChangeNotifier {
   Set<int> get favs => venues.where((v) => v.favorite).map((v) => v.id).toSet();
   List<Note> get myNotes => notes;
   bool get unread => notes.any((n) => !n.read);
+  int get chatUnread => chats.fold<int>(0, (s, c) => s + c.unread);
 
   Booking? bookingById(int? id) {
     for (final b in bookings) {
@@ -145,7 +149,10 @@ class AppStore extends ChangeNotifier {
     } catch (_) {}
     booting = false;
     notifyListeners();
-    if (me != null) unawaited(refreshAll());
+    if (me != null) {
+      unawaited(refreshAll());
+      _startChatPolling();
+    }
   }
 
   Future<void> _saveSession() async {
@@ -168,11 +175,16 @@ class AppStore extends ChangeNotifier {
     await _saveSession();
     notifyListeners();
     unawaited(refreshAll());
+    _startChatPolling();
   }
 
   Future<void> logout() async {
+    _chatTimer?.cancel();
+    _chatTimer = null;
+    chats = [];
     api.token = null;
     me = null;
+    tournaments = [];
     venues = [];
     bookings = [];
     notes = [];
@@ -236,6 +248,7 @@ class AppStore extends ChangeNotifier {
         api.get(me!.isOwner ? '/owner/venues/' : '/venues/'),
         api.get('/bookings/'),
         api.get('/notifications/'),
+        api.get(me!.isOwner ? '/owner/tournaments/' : '/tournaments/'),
       ]);
       venues = (results[0] as List)
           .map((e) => Venue.fromJson(e as Map<String, dynamic>))
@@ -245,6 +258,9 @@ class AppStore extends ChangeNotifier {
           .toList();
       notes = (results[2] as List)
           .map((e) => Note.fromJson(e as Map<String, dynamic>))
+          .toList();
+      tournaments = (results[3] as List)
+          .map((e) => Tournament.fromJson(e as Map<String, dynamic>))
           .toList();
       error = null;
     } on ApiException catch (e) {
@@ -256,6 +272,102 @@ class AppStore extends ChangeNotifier {
     }
     loading = false;
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- чат
+  void _startChatPolling() {
+    _chatTimer?.cancel();
+    unawaited(refreshChats());
+    _chatTimer = Timer.periodic(const Duration(seconds: 10), (_) => refreshChats());
+  }
+
+  Future<void> refreshChats() async {
+    if (me == null) return;
+    try {
+      final r = await api.get('/chats/') as List;
+      chats = r.map((e) => Chat.fromJson(e as Map<String, dynamic>)).toList();
+      notifyListeners();
+    } on ApiException catch (e) {
+      if (e.unauthorized) await logout();
+    }
+  }
+
+  /// Игрок открывает беседу с владельцем площадки. Возвращает номер беседы.
+  Future<(Chat?, String?)> openChat(Venue v) async {
+    try {
+      final r = await api.post('/chats/', {'venue': v.id});
+      return (Chat.fromJson(r as Map<String, dynamic>), null);
+    } on ApiException catch (e) {
+      return (null, e.message);
+    }
+  }
+
+  Future<List<ChatMessage>> fetchMessages(int chatId, {int after = 0}) async {
+    final r = await api.get('/chats/$chatId/messages/${after > 0 ? '?after=$after' : ''}');
+    return ((r['messages'] as List?) ?? const [])
+        .map((e) => ChatMessage.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<(ChatMessage?, String?)> sendMessage(int chatId, String text) async {
+    try {
+      final r = await api.post('/chats/$chatId/messages/', {'text': text});
+      unawaited(refreshChats());
+      return (ChatMessage.fromJson(r as Map<String, dynamic>), null);
+    } on ApiException catch (e) {
+      return (null, e.message);
+    }
+  }
+
+  // ---------------------------------------------------------------- турниры
+  Tournament? tournamentById(int id) {
+    for (final t in tournaments) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
+
+  void _putTournament(Tournament t) {
+    final i = tournaments.indexWhere((x) => x.id == t.id);
+    if (i >= 0) {
+      tournaments[i] = t;
+    } else {
+      tournaments.insert(0, t);
+    }
+  }
+
+  Future<(Tournament?, String?)> _tournamentCall(Future<dynamic> Function() call) async {
+    try {
+      final t = Tournament.fromJson(await call() as Map<String, dynamic>);
+      _putTournament(t);
+      notifyListeners();
+      return (t, null);
+    } on ApiException catch (e) {
+      return (null, e.message);
+    }
+  }
+
+  /// Подробности турнира вместе со списком участников.
+  Future<void> loadTournament(int id) async {
+    await _tournamentCall(() => api.get('/tournaments/$id/'));
+  }
+
+  Future<(Tournament?, String?)> joinTournament(Tournament t) =>
+      _tournamentCall(() => api.post('/tournaments/${t.id}/join/'));
+
+  Future<(Tournament?, String?)> leaveTournament(Tournament t) =>
+      _tournamentCall(() => api.post('/tournaments/${t.id}/leave/'));
+
+  Future<(Tournament?, String?)> cancelTournament(Tournament t) async {
+    final r = await _tournamentCall(() => api.post('/owner/tournaments/${t.id}/cancel/'));
+    if (r.$1 != null) _slots.clear();
+    return r;
+  }
+
+  Future<(Tournament?, String?)> createTournament(Map<String, dynamic> data) async {
+    final r = await _tournamentCall(() => api.post('/owner/tournaments/', data));
+    if (r.$1 != null) _slots.clear();
+    return r;
   }
 
   void _afterChange() {

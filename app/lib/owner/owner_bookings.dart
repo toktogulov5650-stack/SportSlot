@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n.dart';
+import '../motion.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -100,9 +101,9 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
               ? a.start.compareTo(b.start)
               : b.start.compareTo(a.start));
         return ListView(
-          padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
+          padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
           children: [
-            Text(tr('Брони'), style: ts(34, w: FontWeight.w800, ls: -1)),
+            Text(tr('Брони'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(4),
@@ -124,8 +125,8 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                 text: upcoming ? tr('Предстоящих броней нет') : tr('История пуста'),
               )
             else
-              for (final b in items) ...[
-                _card(b),
+              for (final (i, b) in items.indexed) ...[
+                FadeSlideIn(index: i, child: _card(b)),
                 const SizedBox(height: 14),
               ],
           ],
@@ -174,65 +175,59 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
         : up
             ? tr('Активна')
             : tr('Завершена');
+    final accent = readable(m.color, m.light, min: 3);
     return OutCard(
+      padding: const EdgeInsets.all(Sp.l),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 54,
-                height: 54,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  gradient: up ? m.g : null,
-                  color: up ? null : AppColors.soft,
-                  borderRadius: BorderRadius.circular(18),
+                  color: up ? m.light : AppColors.soft,
+                  shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Text(b.userName.characters.first.toUpperCase(),
-                      style: ts(20, w: FontWeight.w800,
-                          c: up ? Colors.white : AppColors.ink2)),
+                      style: ts(17, w: FontWeight.w800, c: up ? accent : AppColors.ink2)),
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: Sp.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(b.userName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: ts(16, w: FontWeight.w700,
                             c: up ? AppColors.ink : AppColors.ink2)),
-                    const SizedBox(height: 3),
                     GestureDetector(
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: b.userEmail));
                         toast(context, tr('Email скопирован'));
                       },
-                      child: Row(
-                        children: [
-                          const Icon(Icons.mail_outline_rounded,
-                              size: 13, color: AppColors.ink2),
-                          const SizedBox(width: 4),
-                          Flexible(
-                            child: Text(b.userEmail,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ts(13, c: AppColors.ink2)),
-                          ),
-                        ],
-                      ),
+                      child: Text(b.userEmail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ts(13, c: AppColors.ink2)),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: Sp.s),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: 5),
                 decoration: BoxDecoration(
                   color: up
                       ? AppColors.successBg
                       : cancelled
                           ? AppColors.dangerBg
                           : AppColors.soft,
-                  borderRadius: BorderRadius.circular(100),
+                  borderRadius: BorderRadius.circular(Rd.pill),
                 ),
                 child: Text(label,
                     style: ts(12, w: FontWeight.w700,
@@ -244,55 +239,45 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.soft,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Row(
-              children: [
-                Icon(m.icon, color: m.color, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${b.venueName} · ${fmtDate(b.day)}, ${hh(b.hours.first)}–${hh(b.hours.last + 1)} · $n ${hoursWord(n)}',
-                    style: ts(13, w: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: Sp.m),
+            child: Divider(height: 1, color: AppColors.line),
           ),
-          if (cancelled && b.reason != null) ...[
-            const SizedBox(height: 10),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('${tr('Причина: ')}${tr(b.reason!)}',
-                  style: ts(12, c: AppColors.ink2)),
-            ),
-          ],
-          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Tag(b.code, color: m.color, light: m.light),
-                    Tag(money(b.price), color: m.color, light: m.light),
+                    Text(fmtDate(b.day), style: ts(15, w: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text('${hh(b.hours.first)}–${hh(b.hours.last + 1)} · $n ${hoursWord(n)}',
+                        style: ts(13, c: AppColors.ink2)),
                   ],
                 ),
+              ),
+              Text(money(b.price), style: ts(17, w: FontWeight.w800, ls: -0.3)),
+            ],
+          ),
+          const SizedBox(height: Sp.m),
+          Row(
+            children: [
+              Icon(m.icon, size: 16, color: accent),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text('${b.venueName} · ${b.code}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ts(13, c: AppColors.ink2)),
               ),
               if (up)
                 GestureDetector(
                   onTap: () => askOwnerCancel(context, b),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                    padding: const EdgeInsets.symmetric(horizontal: Sp.l, vertical: Sp.s),
                     decoration: BoxDecoration(
                       color: AppColors.dangerBg,
-                      borderRadius: BorderRadius.circular(100),
+                      borderRadius: BorderRadius.circular(Rd.pill),
                     ),
                     child: Text(tr('Отменить'),
                         style: ts(13, w: FontWeight.w700, c: AppColors.danger)),
@@ -300,6 +285,10 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                 ),
             ],
           ),
+          if (cancelled && b.reason != null) ...[
+            const SizedBox(height: Sp.s),
+            Text('${tr('Причина: ')}${tr(b.reason!)}', style: ts(12, c: AppColors.ink2)),
+          ],
         ],
       ),
     );

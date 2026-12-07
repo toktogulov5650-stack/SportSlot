@@ -3,8 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../amenities.dart';
 import '../l10n.dart';
 import '../models.dart';
+import '../sport_art.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -28,6 +30,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
   late String sport = widget.venue?.sport ?? 'Футбол';
   late String surf = widget.venue?.surf ?? 'Газон';
   late String cap = widget.venue?.cap ?? '5×5';
+  late final Set<String> amenities = {...?widget.venue?.amenities};
   late int open = widget.venue?.open ?? 10;
   late int close = widget.venue?.close ?? 22;
   String? error;
@@ -100,6 +103,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
       'price': p,
       'surface': surf,
       'capacity': cap,
+      'amenities': amenities.toList(),
       'open_hour': open,
       'close_hour': close,
     });
@@ -201,47 +205,35 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               ],
             ),
             const SizedBox(height: 22),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              height: 120,
-              decoration: BoxDecoration(
-                gradient: m.g,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                      color: m.glow,
-                      blurRadius: 30,
-                      offset: const Offset(0, 16),
-                      spreadRadius: -10)
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -20,
-                      top: -16,
-                      child: Icon(m.icon,
-                          size: 140, color: Colors.white.withValues(alpha: 0.3)),
-                    ),
-                    Positioned(
-                      left: 20,
-                      bottom: 18,
-                      right: 20,
-                      child: ListenableBuilder(
-                        listenable: name,
-                        builder: (_, _) => Text(
+            Stack(
+              children: [
+                SportArt(sport: sport, height: 132),
+                Positioned(
+                  left: Sp.m,
+                  right: Sp.m,
+                  bottom: Sp.m,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ListenableBuilder(
+                      listenable: name,
+                      builder: (_, _) => Container(
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: AppColors.ink,
+                          borderRadius: BorderRadius.circular(Rd.pill),
+                        ),
+                        child: Text(
                           name.text.trim().isEmpty ? tr('Название площадки') : name.text.trim(),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: ts(24, w: FontWeight.w800, c: Colors.white, ls: -0.6),
+                          style: ts(13, w: FontWeight.w600, c: Colors.white),
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
             const SizedBox(height: 22),
             AppField(controller: name, label: tr('Название'), hint: tr('Например, Green Arena')),
@@ -326,6 +318,22 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               ],
             ),
             const SizedBox(height: 16),
+            Text(tr('Удобства'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final k in amenityKeys)
+                  PickChip(tr(amenityMeta[k]!.$2),
+                      on: amenities.contains(k),
+                      gradient: m.g,
+                      onTap: () => setState(() {
+                            amenities.contains(k) ? amenities.remove(k) : amenities.add(k);
+                          })),
+              ],
+            ),
+            const SizedBox(height: 16),
             Text(tr('Фото площадки'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
             const SizedBox(height: 10),
             _photoBlock(),
@@ -396,7 +404,7 @@ class _VenueFormScreenState extends State<VenueFormScreen> {
               Text(tr('Добавить фото'),
                   style: ts(14, w: FontWeight.w700, c: AppColors.ink2)),
               const SizedBox(height: 2),
-              Text(tr('JPG, PNG или WebP, до 5 МБ'), style: ts(12, c: AppColors.ink3)),
+              Text(tr('JPG, PNG или WebP, до 5 МБ'), style: ts(12, c: AppColors.ink2)),
             ],
           ),
         ),

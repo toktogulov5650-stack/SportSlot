@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n.dart';
+import '../motion.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -81,9 +82,9 @@ class _MineScreenState extends State<MineScreen> {
               ? a.start.compareTo(b.start)
               : b.start.compareTo(a.start));
         return ListView(
-          padding: const EdgeInsets.fromLTRB(22, 26, 22, 24),
+          padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
           children: [
-            Text(tr('Мои брони'), style: ts(34, w: FontWeight.w800, ls: -1)),
+            Text(tr('Мои брони'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(4),
@@ -103,6 +104,7 @@ class _MineScreenState extends State<MineScreen> {
               Empty(
                 icon: Icons.calendar_month_outlined,
                 text: active ? tr('Активных броней нет') : tr('История пуста'),
+                hint: active ? tr('Площадку можно забронировать за минуту') : null,
                 action: active
                     ? GradBtn(
                         text: tr('Найти площадку'),
@@ -115,8 +117,8 @@ class _MineScreenState extends State<MineScreen> {
                     : null,
               )
             else
-              for (final b in items) ...[
-                _card(b),
+              for (final (i, b) in items.indexed) ...[
+                FadeSlideIn(index: i, child: _card(b)),
                 const SizedBox(height: 14),
               ],
           ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n.dart';
 import '../store.dart';
 import '../theme.dart';
+import '../brand.dart';
 import '../widgets.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -95,11 +96,13 @@ class _AuthScreenState extends State<AuthScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const BrandHeader(),
+            const SizedBox(height: Sp.xxl),
             Text(
               register ? tr('Регистрация') : tr('Вход'),
-              style: ts(34, w: FontWeight.w800, ls: -1, h: 1.08),
+              style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: Sp.xl),
             if (register) ...[
               AppField(controller: name, label: tr('Имя')),
               const SizedBox(height: 16),
@@ -132,7 +135,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 const Expanded(child: Divider(color: AppColors.line, height: 1)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(tr('или'), style: ts(13, c: AppColors.ink3)),
+                  child: Text(tr('или'), style: ts(13, c: AppColors.ink2)),
                 ),
                 const Expanded(child: Divider(color: AppColors.line, height: 1)),
               ],
@@ -196,6 +199,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const BrandHeader(compact: true),
+                    const SizedBox(height: Sp.xxl),
                     Text(
                       tr('Кто вы?'),
                       style: ts(34, w: FontWeight.w800, ls: -1, h: 1.08),

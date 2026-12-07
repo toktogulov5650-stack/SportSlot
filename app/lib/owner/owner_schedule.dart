@@ -62,9 +62,9 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
         final list = store.ownerVenues;
         if (list.isEmpty) {
           return ListView(
-            padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
+            padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
             children: [
-              Text(tr('Расписание'), style: ts(34, w: FontWeight.w800, ls: -1)),
+              Text(tr('Расписание'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
               Empty(
                 icon: Icons.event_busy_outlined,
                 text: tr('Сначала добавьте площадку'),
@@ -90,9 +90,9 @@ class _OwnerScheduleScreenState extends State<OwnerScheduleScreen> {
           }
         }
         return ListView(
-          padding: const EdgeInsets.fromLTRB(22, 40, 22, 24),
+          padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
           children: [
-            Text(tr('Расписание'), style: ts(34, w: FontWeight.w800, ls: -1)),
+            Text(tr('Расписание'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
             const SizedBox(height: 18),
             SizedBox(
               height: 42,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../screens/profile.dart';
 import '../store.dart';
 import '../widgets.dart';
 import 'owner_bookings.dart';
 import 'owner_schedule.dart';
+import 'owner_tournaments.dart';
 import 'owner_venues.dart';
 
 class OwnerShell extends StatelessWidget {
@@ -14,6 +16,7 @@ class OwnerShell extends StatelessWidget {
     OwnerVenuesScreen(),
     OwnerScheduleScreen(),
     OwnerBookingsScreen(),
+    OwnerTournamentsScreen(),
     ProfileScreen(),
   ];
 
@@ -33,13 +36,22 @@ class OwnerShell extends StatelessWidget {
               Icons.storefront_rounded,
               Icons.event_available_rounded,
               Icons.receipt_long_rounded,
+              Icons.emoji_events_rounded,
               Icons.person_rounded,
             ],
             outlines: const [
               Icons.storefront_outlined,
               Icons.event_available_outlined,
               Icons.receipt_long_outlined,
+              Icons.emoji_events_outlined,
               Icons.person_outline_rounded,
+            ],
+            labels: [
+              tr('Площадки'),
+              tr('Расписание'),
+              tr('Брони'),
+              tr('Турниры'),
+              tr('Профиль'),
             ],
             index: tab,
             dotIndex: store.unread ? 2 : null,

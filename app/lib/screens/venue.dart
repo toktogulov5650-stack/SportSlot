@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../amenities.dart';
 import '../l10n.dart';
+import '../motion.dart';
+import '../links.dart';
 import '../models.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'chats.dart';
 import 'done.dart';
 
 class VenueScreen extends StatefulWidget {
@@ -20,6 +24,7 @@ class VenueScreen extends StatefulWidget {
 class _VenueScreenState extends State<VenueScreen> {
   late int day = widget.initialDay;
   List<int> sel = [];
+  final _slotsKey = GlobalKey();
 
   Venue get v => widget.venue;
   SportMeta get m => sportMeta[v.sport]!;
@@ -122,162 +127,157 @@ class _VenueScreenState extends State<VenueScreen> {
           body: SafeArea(
             bottom: false,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(22, 22, 22, 30),
+              padding: EdgeInsets.zero,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SquareBtn(
-                      onTap: () => Navigator.pop(context),
-                      child: const Icon(
-                        Icons.chevron_left_rounded,
-                        size: 28,
-                        color: AppColors.ink,
+                _photoHeader(fav),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xxl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _title(),
+                      const SizedBox(height: Sp.xl),
+                      Sec(
+                        tr('Дата'),
+                        action: '${monthName(d0.month, monthsNom)} ${d0.year}',
                       ),
-                    ),
-                    Text(tr('Площадка'), style: ts(17, w: FontWeight.w700)),
-                    SquareBtn(
-                      onTap: () => store.toggleFav(v.id),
-                      child: Icon(
-                        fav
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        color: fav ? m.color : AppColors.ink,
+                      const SizedBox(height: 6),
+                      _dates(),
+                      KeyedSubtree(
+                        key: _slotsKey,
+                        child: Sec(
+                          tr('Время'),
+                          action: !store.hasSlots(v.id, day)
+                              ? null
+                              : free > 0
+                                  ? trf('Свободно: {n}', {'n': free})
+                                  : tr('Мест нет'),
+                          actionColor: AppColors.ink2,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 14),
+                      _slots(free),
+                      const SizedBox(height: Sp.xl),
+                      Text(tr('О площадке'), style: ts(17, w: FontWeight.w700)),
+                      const SizedBox(height: Sp.m),
+                      _cats(),
+                      if (v.amenities.isNotEmpty) ...[
+                        const SizedBox(height: Sp.xl),
+                        Text(tr('Удобства'), style: ts(17, w: FontWeight.w700)),
+                        const SizedBox(height: Sp.m),
+                        _amenities(),
+                      ],
+                      const SizedBox(height: Sp.xl),
+                      Text(tr('Расположение'), style: ts(17, w: FontWeight.w700)),
+                      const SizedBox(height: Sp.m),
+                      _location(),
+                      const SizedBox(height: Sp.xl),
+                      Text(tr('Контакты'), style: ts(17, w: FontWeight.w700)),
+                      const SizedBox(height: Sp.m),
+                      _contact(),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 22),
-                _hero(),
-                const SizedBox(height: 22),
-                Sec(
-                  tr('Дата'),
-                  action: '${monthName(d0.month, monthsNom)} ${d0.year}',
-                ),
-                const SizedBox(height: 6),
-                _dates(),
-                Sec(
-                  tr('Время'),
-                  action: free > 0
-                      ? trf('Свободно: {n}', {'n': free})
-                      : tr('Мест нет'),
-                  actionColor: AppColors.ink2,
-                ),
-                const SizedBox(height: 14),
-                _slots(free),
-                const SizedBox(height: 26),
-                Text(tr('О площадке'), style: ts(17, w: FontWeight.w700)),
-                const SizedBox(height: 12),
-                _cats(),
-                if (v.phone.isNotEmpty) ...[
-                  const SizedBox(height: 26),
-                  Text(tr('Контакты'), style: ts(17, w: FontWeight.w700)),
-                  const SizedBox(height: 12),
-                  _contact(),
-                ],
               ],
             ),
           ),
-          bottomNavigationBar: AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
+          bottomNavigationBar: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            switchInCurve: Curves.easeOutCubic,
             child: sel.isEmpty
-                ? const SizedBox(width: double.infinity)
-                : _bar(),
+                ? KeyedSubtree(key: const ValueKey('idle'), child: _barIdle())
+                : KeyedSubtree(key: const ValueKey('sel'), child: _bar()),
           ),
         );
       },
     );
   }
 
-  Widget _hero() => Container(
-    height: 176,
-    decoration: BoxDecoration(
-      gradient: m.g,
-      borderRadius: BorderRadius.circular(32),
-      boxShadow: [
-        BoxShadow(
-          color: m.glow,
-          blurRadius: 36,
-          offset: const Offset(0, 20),
-          spreadRadius: -12,
+  Widget _round(IconData icon, VoidCallback onTap, {Color color = AppColors.ink, String? label}) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: Icon(icon, size: 22, color: color),
+        ),
+      ),
+    );
+  }
+
+  /// Фото площадки (или цветная заглушка), поверх него кнопки «назад» и «в избранное».
+  Widget _photoHeader(bool fav) {
+    const h = 232.0;
+    final radius = const BorderRadius.vertical(bottom: Radius.circular(Rd.xl));
+    return Stack(
+      children: [
+        VenueImage(url: v.photoUrl, sport: v.sport, height: h, borderRadius: radius),
+        Positioned(
+          top: Sp.m,
+          left: Sp.l,
+          child: _round(Icons.chevron_left_rounded, () => Navigator.pop(context),
+              label: tr('Закрыть')),
+        ),
+        Positioned(
+          top: Sp.m,
+          right: Sp.l,
+          child: _round(
+            fav ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            () => store.toggleFav(v.id),
+            color: fav ? m.color : AppColors.ink,
+            label: tr('Избранное'),
+          ),
+        ),
+        Positioned(
+          left: Sp.l,
+          bottom: Sp.l,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.ink,
+              borderRadius: BorderRadius.circular(Rd.pill),
+            ),
+            child: Text('${v.price} ${tr('сом/ч')}',
+                style: ts(13, w: FontWeight.w600, c: Colors.white)),
+          ),
         ),
       ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(32),
-      child: Stack(
-        children: [
-          if (v.photoUrl != null) ...[
-            Positioned.fill(
-              child: Image.network(
-                v.photoUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+    );
+  }
+
+  Widget _title() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(v.name, style: ts(26, w: FontWeight.w800, ls: -0.6, h: 1.2)),
+            ),
+            const SizedBox(width: Sp.m),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  const Icon(Icons.star_rounded, size: 20, color: AppColors.orange),
+                  const SizedBox(width: 2),
+                  Text(v.rate == 0 ? tr('Новая') : '${v.rate}',
+                      style: ts(15, w: FontWeight.w700)),
+                ],
               ),
             ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.05),
-                      Colors.black.withValues(alpha: 0.62),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ] else
-            Positioned(
-              right: -30,
-              top: -20,
-              child: Icon(
-                m.icon,
-                size: 170,
-                color: Colors.white.withValues(alpha: 0.3),
-              ),
-            ),
-          Positioned(
-            top: 18,
-            left: 22,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                borderRadius: BorderRadius.circular(100),
-              ),
-              child: Text(
-                '${v.price} ${tr('сом/ч')}',
-                style: ts(13, w: FontWeight.w700, c: Colors.white),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 22,
-            right: 22,
-            bottom: 20,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  v.name,
-                  style: ts(28, w: FontWeight.w800, c: Colors.white, ls: -0.8),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${v.addr} · ${v.ratingLabel}',
-                  style: ts(13, c: Colors.white.withValues(alpha: 0.92)),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
+          ],
+        ),
+        const SizedBox(height: Sp.xs),
+        Text(v.addr, style: ts(14, c: AppColors.ink2, h: 1.4)),
+      ],
+    );
+  }
 
   Widget _dates() => SizedBox(
     height: 130,
@@ -360,13 +360,8 @@ class _VenueScreenState extends State<VenueScreen> {
   Widget _slots(int free) {
     if (!store.hasSlots(v.id, day)) {
       return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(
-          child: CircularProgressIndicator(
-            color: AppColors.pri,
-            strokeWidth: 3,
-          ),
-        ),
+        padding: EdgeInsets.only(top: 6),
+        child: SlotsSkeleton(),
       );
     }
     if (free == 0) {
@@ -470,6 +465,16 @@ class _VenueScreenState extends State<VenueScreen> {
     if (!ok && mounted) toast(context, tr('Не удалось открыть приложение'));
   }
 
+  Future<void> _openChat() async {
+    final (chat, err) = await store.openChat(v);
+    if (!mounted) return;
+    if (chat == null) {
+      toast(context, err ?? tr('Площадка недоступна'));
+      return;
+    }
+    openChat(context, chat);
+  }
+
   Widget _contact() {
     final digits = v.phone.replaceAll(RegExp(r'\D'), '');
     final m = sportMeta[v.sport]!;
@@ -514,27 +519,43 @@ class _VenueScreenState extends State<VenueScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_prettyPhone(v.phone), style: ts(18, w: FontWeight.w800)),
-          const SizedBox(height: 14),
+          if (v.phone.isNotEmpty) ...[
+            Text(_prettyPhone(v.phone), style: ts(18, w: FontWeight.w800)),
+            const SizedBox(height: 14),
+          ],
           Row(
             children: [
               button(
-                tr('Позвонить'),
-                Icons.call_rounded,
-                () => _open(Uri(scheme: 'tel', path: '+$digits')),
-                bg: m.color,
-                fg: Colors.white,
-              ),
-              const SizedBox(width: 10),
-              button(
-                tr('Написать в WhatsApp'),
-                Icons.chat_rounded,
-                () => _open(Uri.parse('https://wa.me/$digits')),
-                bg: const Color(0xFFE7F8EE),
-                fg: const Color(0xFF1B9E55),
+                tr('Написать владельцу'),
+                Icons.chat_bubble_rounded,
+                _openChat,
+                bg: m.light,
+                fg: m.color,
               ),
             ],
           ),
+          if (v.phone.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                button(
+                  tr('Позвонить'),
+                  Icons.call_rounded,
+                  () => _open(Uri(scheme: 'tel', path: '+$digits')),
+                  bg: m.color,
+                  fg: Colors.white,
+                ),
+                const SizedBox(width: 10),
+                button(
+                  tr('Написать в WhatsApp'),
+                  Icons.chat_rounded,
+                  () => _open(Uri.parse('https://wa.me/$digits')),
+                  bg: const Color(0xFFE7F8EE),
+                  fg: const Color(0xFF1B9E55),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -615,6 +636,113 @@ class _VenueScreenState extends State<VenueScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  /// Нижняя панель до выбора времени: цена и подсказка, нажатие прокручивает к часам.
+  Widget _barIdle() {
+    return Container(
+      padding: EdgeInsets.fromLTRB(Sp.l, Sp.m, Sp.l, Sp.m + MediaQuery.of(context).padding.bottom),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: Row(
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(tr('Цена за час'), style: ts(12, c: AppColors.ink2)),
+              Text(money(v.price), style: ts(20, w: FontWeight.w800, ls: -0.4)),
+            ],
+          ),
+          const SizedBox(width: Sp.l),
+          Expanded(
+            child: GestureDetector(
+              onTap: () {
+                final ctx = _slotsKey.currentContext;
+                if (ctx != null) {
+                  Scrollable.ensureVisible(ctx,
+                      duration: const Duration(milliseconds: 350),
+                      curve: Curves.easeOutCubic,
+                      alignment: 0.05);
+                }
+              },
+              child: Container(
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: m.light,
+                  borderRadius: BorderRadius.circular(Rd.l),
+                ),
+                child: Text(tr('Выберите время'),
+                    style: ts(16, w: FontWeight.w700, c: readable(m.color, m.light))),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _amenities() {
+    return Wrap(
+      spacing: Sp.s,
+      runSpacing: Sp.s,
+      children: [
+        for (final k in v.amenities)
+          if (amenityMeta.containsKey(k))
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppColors.soft,
+                borderRadius: BorderRadius.circular(Rd.pill),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(amenityMeta[k]!.$1, size: 18, color: readable(m.color, AppColors.soft, min: 3)),
+                  const SizedBox(width: 6),
+                  Text(tr(amenityMeta[k]!.$2), style: ts(13, w: FontWeight.w600)),
+                ],
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _location() {
+    return OutCard(
+      padding: const EdgeInsets.all(Sp.l),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(color: m.light, shape: BoxShape.circle),
+            child: Icon(Icons.place_rounded, size: 22, color: readable(m.color, m.light, min: 3)),
+          ),
+          const SizedBox(width: Sp.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(v.addr, style: ts(15, w: FontWeight.w600, h: 1.35)),
+                const SizedBox(height: 2),
+                GestureDetector(
+                  onTap: () async {
+                    final ok = await openUrl(mapsUri(v.addr));
+                    if (!ok && mounted) toast(context, tr('Не удалось открыть'));
+                  },
+                  child: Text(tr('Показать на карте'),
+                      style: ts(13, w: FontWeight.w700, c: AppColors.pri)),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'motion.dart';
+import 'sport_art.dart';
 import 'theme.dart';
 
 class SquareBtn extends StatelessWidget {
@@ -51,7 +53,7 @@ class GradBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         width: expand ? double.infinity : null,
@@ -78,7 +80,7 @@ class SoftBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -105,7 +107,7 @@ class Tag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
       decoration: BoxDecoration(color: light, borderRadius: BorderRadius.circular(100)),
-      child: Text(text, style: ts(12, w: FontWeight.w600, c: color)),
+      child: Text(text, style: ts(13, w: FontWeight.w600, c: readable(color, light))),
     );
   }
 }
@@ -124,27 +126,74 @@ class IconTile extends StatelessWidget {
         color: m.light,
         borderRadius: BorderRadius.circular(size / 3),
       ),
-      child: Icon(m.icon, color: m.color, size: size * 0.52),
+      child: Icon(m.icon, color: readable(m.color, m.light, min: 3), size: size * 0.52),
     );
   }
 }
 
+/// Пустой экран: мягкая иллюстрация, заголовок, подсказка и при необходимости кнопка действия.
 class Empty extends StatelessWidget {
   final IconData icon;
   final String text;
+  final String? hint;
   final Widget? action;
-  const Empty({super.key, required this.icon, required this.text, this.action});
+  const Empty({super.key, required this.icon, required this.text, this.hint, this.action});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 50),
+      padding: const EdgeInsets.symmetric(vertical: 36, horizontal: Sp.l),
       child: Column(
         children: [
-          Icon(icon, size: 44, color: AppColors.ink3),
-          const SizedBox(height: 12),
-          Text(text, style: ts(15, c: AppColors.ink2)),
-          if (action != null) ...[const SizedBox(height: 16), action!],
+          SizedBox(
+            width: 132,
+            height: 112,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 104,
+                  height: 104,
+                  decoration: const BoxDecoration(color: AppColors.priLight, shape: BoxShape.circle),
+                ),
+                Positioned(
+                  top: 4,
+                  right: 10,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                        color: AppColors.pri.withValues(alpha: 0.18), shape: BoxShape.circle),
+                  ),
+                ),
+                Positioned(
+                  bottom: 10,
+                  left: 6,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                        color: AppColors.orange.withValues(alpha: 0.35), shape: BoxShape.circle),
+                  ),
+                ),
+                Container(
+                  width: 68,
+                  height: 68,
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: Icon(icon, size: 34, color: AppColors.pri),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Sp.l),
+          Text(text,
+              textAlign: TextAlign.center, style: ts(17, w: FontWeight.w700, ls: -0.2)),
+          if (hint != null) ...[
+            const SizedBox(height: Sp.s),
+            Text(hint!,
+                textAlign: TextAlign.center, style: ts(14, c: AppColors.ink2, h: 1.45)),
+          ],
+          if (action != null) ...[const SizedBox(height: Sp.xl), action!],
         ],
       ),
     );
@@ -168,7 +217,7 @@ class Sec extends StatelessWidget {
           GestureDetector(
             onTap: onAction,
             child: Text(action!,
-                style: ts(14, c: actionColor ?? AppColors.ink3)),
+                style: ts(14, c: actionColor ?? AppColors.ink2)),
           ),
       ],
     );
@@ -188,8 +237,9 @@ class OutCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
+      scale: 0.985,
       child: Container(
         padding: padding,
         decoration: BoxDecoration(
@@ -354,20 +404,24 @@ class PickChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
+      scale: 0.95,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: Sp.l),
         decoration: BoxDecoration(
           gradient: on ? (gradient ?? sportMeta['Футбол']!.g) : null,
-          color: on ? null : Colors.white,
-          borderRadius: BorderRadius.circular(100),
-          border: on ? null : Border.all(color: AppColors.line),
+          color: on ? null : AppColors.soft,
+          borderRadius: BorderRadius.circular(Rd.pill),
         ),
-        child: Text(text,
-            style: ts(13, w: FontWeight.w700,
-                c: on ? Colors.white : AppColors.ink)),
+        child: Center(
+          widthFactor: 1,
+          child: Text(text,
+              style: ts(13, w: FontWeight.w600,
+                  c: on ? Colors.white : AppColors.ink)),
+        ),
       ),
     );
   }
@@ -375,6 +429,7 @@ class PickChip extends StatelessWidget {
 
 class BottomNav extends StatelessWidget {
   final List<IconData> icons, outlines;
+  final List<String> labels;
   final int index;
   final ValueChanged<int> onTap;
   final int? dotIndex;
@@ -382,6 +437,7 @@ class BottomNav extends StatelessWidget {
     super.key,
     required this.icons,
     required this.outlines,
+    required this.labels,
     required this.index,
     required this.onTap,
     this.dotIndex,
@@ -397,55 +453,49 @@ class BottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 72,
+          height: 68,
           child: Row(
             children: List.generate(icons.length, (i) {
               final on = i == index;
+              final color = on ? AppColors.pri : AppColors.ink2;
               return Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onTap(i),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (on)
-                        Positioned(
-                          top: -1,
-                          child: Container(
-                            width: 22,
-                            height: 9,
-                            decoration: const BoxDecoration(
-                              color: AppColors.orange,
-                              borderRadius: BorderRadius.vertical(
-                                  bottom: Radius.circular(12)),
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Color(0x73FF8A2A),
-                                    blurRadius: 10,
-                                    offset: Offset(0, 4))
-                              ],
-                            ),
-                          ),
+                child: Semantics(
+                  button: true,
+                  selected: on,
+                  label: labels[i],
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onTap(i),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Icon(on ? icons[i] : outlines[i], size: 24, color: color),
+                            if (dotIndex == i)
+                              Positioned(
+                                top: -1,
+                                right: -3,
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.orange,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white, width: 2),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
-                      Icon(on ? icons[i] : outlines[i],
-                          size: 27,
-                          color: on ? AppColors.pri : AppColors.ink3),
-                      if (dotIndex == i)
-                        Positioned(
-                          top: 22,
-                          left: 22,
-                          right: 0,
-                          child: Container(
-                            width: 9,
-                            height: 9,
-                            decoration: BoxDecoration(
-                              color: AppColors.orange,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                    ],
+                        const SizedBox(height: Sp.xs),
+                        Text(labels[i],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: ts(11, w: on ? FontWeight.w700 : FontWeight.w500, c: color)),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -457,33 +507,63 @@ class BottomNav extends StatelessWidget {
   }
 }
 
+/// Фото площадки. Пока оно грузится или если его нет, показывается иллюстрация вида спорта;
+/// готовое фото плавно проявляется поверх.
 class VenueImage extends StatelessWidget {
-  final String url;
+  final String? url;
+  final String sport;
   final double? height, width;
-  final double radius;
-  const VenueImage(
-      {super.key, required this.url, this.height, this.width, this.radius = 20});
+  final BorderRadius borderRadius;
+  VenueImage({
+    super.key,
+    this.url,
+    this.sport = 'Футбол',
+    this.height,
+    this.width,
+    double radius = Rd.l,
+    BorderRadius? borderRadius,
+  }) : borderRadius = borderRadius ?? BorderRadius.circular(radius);
 
   @override
   Widget build(BuildContext context) {
+    final art = SportArt(sport: sport, height: height, borderRadius: borderRadius);
+    if (url == null) return width == null ? art : SizedBox(width: width, child: art);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
+      borderRadius: borderRadius,
       child: SizedBox(
         height: height,
         width: width ?? double.infinity,
-        child: Image.network(
-          url,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, progress) =>
-              progress == null ? child : Container(color: AppColors.soft),
-          errorBuilder: (_, _, _) => Container(
-            color: AppColors.soft,
-            child: const Icon(Icons.image_not_supported_outlined,
-                color: AppColors.ink3),
-          ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(painter: _ArtBackdrop(sport)),
+            Image.network(
+              url!,
+              fit: BoxFit.cover,
+              frameBuilder: (context, child, frame, sync) => AnimatedOpacity(
+                opacity: frame == null ? 0 : 1,
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOut,
+                child: child,
+              ),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
+class _ArtBackdrop extends CustomPainter {
+  final String sport;
+  _ArtBackdrop(this.sport);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = (sportMeta[sport] ?? sportMeta['Футбол']!).light);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArtBackdrop old) => old.sport != sport;
+}

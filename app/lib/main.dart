@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'owner/owner_shell.dart';
+import 'brand.dart';
 import 'screens/auth.dart';
 import 'shell.dart';
 import 'store.dart';
@@ -59,26 +60,24 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final m = sportMeta['Футбол']!;
     return Scaffold(
       body: Center(
-        child: Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            gradient: m.g,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: m.glow,
-                blurRadius: 30,
-                offset: const Offset(0, 16),
-                spreadRadius: -8,
-              ),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          builder: (context, k, child) => Opacity(
+            opacity: k,
+            child: Transform.scale(scale: 0.88 + 0.12 * k, child: child),
+          ),
+          child: const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BrandMark(size: 96),
+              SizedBox(height: Sp.l),
+              BrandWordmark(size: 32),
             ],
           ),
-          child: const Icon(Icons.sports_soccer_rounded,
-              color: Colors.white, size: 38),
         ),
       ),
     );

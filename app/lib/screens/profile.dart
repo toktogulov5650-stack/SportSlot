@@ -47,7 +47,7 @@ class ProfileScreen extends StatelessWidget {
 
         final favCount = store.favs.length;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(22, 22, 22, 24),
+          padding: const EdgeInsets.fromLTRB(Sp.l, Sp.xl, Sp.l, Sp.xl),
           children: [
             _hero(u.name, u.email, owner, m, stats),
             const SizedBox(height: 22),
@@ -127,113 +127,79 @@ class ProfileScreen extends StatelessWidget {
 
   Widget _hero(String name, String email, bool owner, SportMeta m,
       List<(String, String)> stats) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        gradient: m.g,
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: [
-          BoxShadow(
-            color: m.glow,
-            blurRadius: 36,
-            offset: const Offset(0, 20),
-            spreadRadius: -12,
-          ),
-        ],
-      ),
-      child: Stack(
-          clipBehavior: Clip.none,
+    final accent = readable(m.color, m.light, min: 4.5);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Positioned(
-              right: -40,
-              top: -40,
-              child: Icon(m.icon,
-                  size: 170, color: Colors.white.withValues(alpha: 0.16)),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: m.light, shape: BoxShape.circle),
+              child: Center(
+                child: Text(name.characters.first.toUpperCase(),
+                    style: ts(26, w: FontWeight.w800, c: readable(m.color, m.light, min: 3))),
+              ),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.24),
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Center(
-                        child: Text(name.characters.first.toUpperCase(),
-                            style: ts(28, w: FontWeight.w800, c: Colors.white)),
-                      ),
+            const SizedBox(width: Sp.l),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(22, w: FontWeight.w800, ls: -0.5)),
+                  const SizedBox(height: 2),
+                  Text(email,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(14, c: AppColors.ink2)),
+                  const SizedBox(height: Sp.s),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: m.light,
+                      borderRadius: BorderRadius.circular(Rd.pill),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: ts(22, w: FontWeight.w800, c: Colors.white, ls: -0.5)),
-                          const SizedBox(height: 2),
-                          Text(email,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: ts(13, c: Colors.white.withValues(alpha: 0.9))),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.24),
-                    borderRadius: BorderRadius.circular(100),
+                    child: Text(owner ? tr('Владелец площадок') : tr('Игрок'),
+                        style: ts(12, w: FontWeight.w700, c: accent)),
                   ),
-                  child: Text(owner ? tr('Владелец площадок') : tr('Игрок'),
-                      style: ts(12, w: FontWeight.w700, c: Colors.white)),
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: Row(
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: Sp.l),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: Sp.l, horizontal: Sp.s),
+          decoration: BoxDecoration(
+            color: AppColors.soft,
+            borderRadius: BorderRadius.circular(Rd.l),
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < stats.length; i++) ...[
+                if (i > 0) Container(width: 1, height: 36, color: AppColors.line),
+                Expanded(
+                  child: Column(
                     children: [
-                      for (var i = 0; i < stats.length; i++) ...[
-                        if (i > 0)
-                          Container(
-                              width: 1,
-                              height: 30,
-                              color: Colors.white.withValues(alpha: 0.28)),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(stats[i].$1,
-                                    style: ts(22, w: FontWeight.w800, c: Colors.white, ls: -0.5)),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(stats[i].$2,
-                                  style: ts(12, c: Colors.white.withValues(alpha: 0.88))),
-                            ],
-                          ),
-                        ),
-                      ],
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(stats[i].$1,
+                            style: ts(22, w: FontWeight.w800, ls: -0.5)),
+                      ),
+                      const SizedBox(height: Sp.xs),
+                      Text(stats[i].$2, style: ts(12, c: AppColors.ink2)),
                     ],
                   ),
                 ),
               ],
-            ),
-          ],
-      ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
