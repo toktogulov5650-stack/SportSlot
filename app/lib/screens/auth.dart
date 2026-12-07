@@ -110,7 +110,6 @@ class _AuthScreenState extends State<AuthScreen> {
             AppField(
               controller: email,
               label: 'Gmail',
-              hint: 'name@gmail.com',
               keyboard: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),

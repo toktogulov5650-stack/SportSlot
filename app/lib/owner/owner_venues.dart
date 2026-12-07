@@ -7,7 +7,6 @@ import '../screens/chats.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
-import 'owner_tournaments.dart';
 import 'venue_form.dart';
 
 class OwnerVenuesScreen extends StatelessWidget {
@@ -140,7 +139,7 @@ class OwnerVenuesScreen extends StatelessWidget {
       );
 }
 
-/// «Сегодня»: ближайшая бронь, остальные брони дня, заполняемость и быстрые действия.
+/// «Сегодня»: ближайшая бронь и остальные брони дня.
 class _TodaySection extends StatelessWidget {
   const _TodaySection();
 
@@ -160,10 +159,6 @@ class _TodaySection extends StatelessWidget {
         .toList()
       ..sort((a, b) => a.start.compareTo(b.start));
     final upcoming = todays.where((b) => b.end.isAfter(now)).toList();
-    final active = store.ownerVenues.where((v) => v.active).toList();
-    final total = active.fold<int>(0, (s, v) => s + (v.close - v.open));
-    final booked = todays.fold<int>(0, (s, b) => s + b.hours.length);
-    final pct = total == 0 ? 0 : (booked * 100 / total).round().clamp(0, 100);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,24 +174,6 @@ class _TodaySection extends StatelessWidget {
           _next(upcoming.first, now),
           for (final b in upcoming.skip(1).take(2)) _row(b),
         ],
-        const SizedBox(height: Sp.l),
-        _occupancy(booked, total, pct),
-        const SizedBox(height: Sp.l),
-        Row(
-          children: [
-            _action(Icons.event_available_rounded, tr('Расписание'), () => store.tab.value = 1),
-            const SizedBox(width: Sp.s),
-            _action(Icons.emoji_events_rounded, tr('Новый турнир'), () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const TournamentFormScreen()));
-            }),
-            const SizedBox(width: Sp.s),
-            _action(Icons.add_business_rounded, tr('Добавить площадку'), () {
-              Navigator.push(
-                  context, MaterialPageRoute(builder: (_) => const VenueFormScreen()));
-            }),
-          ],
-        ),
       ],
     );
   }
@@ -289,61 +266,6 @@ class _TodaySection extends StatelessWidget {
                   style: ts(14, c: AppColors.ink2)),
             ),
           ],
-        ),
-      );
-
-  Widget _occupancy(int booked, int total, int pct) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(tr('Занято сегодня'), style: ts(13, c: AppColors.ink2))),
-              Text(trf('{a} / {b} ч', {'a': booked, 'b': total}),
-                  style: ts(13, w: FontWeight.w700)),
-              const SizedBox(width: Sp.s),
-              Text('$pct%', style: ts(13, w: FontWeight.w800, c: AppColors.pri)),
-            ],
-          ),
-          const SizedBox(height: Sp.s),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: Stack(
-              children: [
-                Container(height: 8, color: AppColors.soft),
-                FractionallySizedBox(
-                  widthFactor: (pct / 100).clamp(0.0, 1.0),
-                  child: Container(
-                    height: 8,
-                    decoration: BoxDecoration(gradient: sportMeta['Футбол']!.g),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      );
-
-  Widget _action(IconData icon, String label, VoidCallback onTap) => Expanded(
-        child: Pressable(
-          onTap: onTap,
-          scale: 0.96,
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: Sp.m, horizontal: Sp.xs),
-            decoration: BoxDecoration(
-              color: AppColors.soft,
-              borderRadius: BorderRadius.circular(Rd.l),
-            ),
-            child: Column(
-              children: [
-                Icon(icon, size: 24, color: AppColors.pri),
-                const SizedBox(height: Sp.xs),
-                Text(label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: ts(12, w: FontWeight.w600, h: 1.25)),
-              ],
-            ),
-          ),
         ),
       );
 }

@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../l10n.dart';
 import '../motion.dart';
 import '../models.dart';
+import '../photo_field.dart';
 import '../screens/tournaments.dart';
 import '../store.dart';
 import '../theme.dart';
@@ -29,12 +32,19 @@ class OwnerTournamentsScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(tr('Турниры'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
+                  Text(
+                    tr('Турниры'),
+                    style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15),
+                  ),
                   GestureDetector(
                     onTap: noVenues
                         ? () => toast(context, tr('Сначала добавьте площадку'))
-                        : () => Navigator.push(context,
-                            MaterialPageRoute(builder: (_) => const TournamentFormScreen())),
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const TournamentFormScreen(),
+                            ),
+                          ),
                     child: Container(
                       width: 52,
                       height: 52,
@@ -43,13 +53,18 @@ class OwnerTournamentsScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                              color: m.glow,
-                              blurRadius: 22,
-                              offset: const Offset(0, 12),
-                              spreadRadius: -6)
+                            color: m.glow,
+                            blurRadius: 22,
+                            offset: const Offset(0, 12),
+                            spreadRadius: -6,
+                          ),
                         ],
                       ),
-                      child: const Icon(Icons.add_rounded, color: Colors.white, size: 30),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: 30,
+                      ),
                     ),
                   ),
                 ],
@@ -58,14 +73,22 @@ class OwnerTournamentsScreen extends StatelessWidget {
               if (items.isEmpty)
                 Empty(
                   icon: Icons.emoji_events_outlined,
-                  text: noVenues ? tr('Сначала добавьте площадку') : tr('Пока нет турниров'),
-                  hint: noVenues ? null : tr('Создайте первый турнир кнопкой «+»'),
+                  text: noVenues
+                      ? tr('Сначала добавьте площадку')
+                      : tr('Пока нет турниров'),
+                  hint: noVenues
+                      ? null
+                      : tr('Создайте первый турнир кнопкой «+»'),
                 )
               else
                 for (final (i, t) in items.indexed) ...[
                   FadeSlideIn(
-                      index: i,
-                      child: TournamentCard(t, onTap: () => openTournament(context, t.id))),
+                    index: i,
+                    child: TournamentCard(
+                      t,
+                      onTap: () => openTournament(context, t.id),
+                    ),
+                  ),
                   const SizedBox(height: 14),
                 ],
             ],
@@ -92,6 +115,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
   late DateTime date = dayAt(1);
   late int start = venue.open;
   int count = 2;
+  Uint8List? photo;
   String? error;
   bool saving = false;
 
@@ -108,10 +132,10 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
   int get maxCount => (venue.close - start).clamp(1, 8);
 
   void pickVenue(Venue v) => setState(() {
-        venue = v;
-        start = start.clamp(v.open, v.close - 1);
-        count = count.clamp(1, (v.close - start).clamp(1, 8));
-      });
+    venue = v;
+    start = start.clamp(v.open, v.close - 1);
+    count = count.clamp(1, (v.close - start).clamp(1, 8));
+  });
 
   Future<void> pickDate() async {
     final now = dayAt(0);
@@ -162,17 +186,29 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
       });
       return;
     }
+    final photoError = photo == null
+        ? null
+        : await store.uploadTournamentPhoto(t, photo!);
+    if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    messenger.showSnackBar(SnackBar(
-      content: Text(tr('Турнир создан'),
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          photoError == null
+              ? tr('Турнир создан')
+              : trf('Турнир создан, но фото не загрузилось: {e}', {
+                  'e': photoError,
+                }),
           textAlign: TextAlign.center,
-          style: ts(14, w: FontWeight.w600, c: Colors.white)),
-      backgroundColor: AppColors.ink,
-      behavior: SnackBarBehavior.floating,
-      margin: const EdgeInsets.fromLTRB(40, 0, 40, 100),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
-    ));
+          style: ts(14, w: FontWeight.w600, c: Colors.white),
+        ),
+        backgroundColor: AppColors.ink,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(40, 0, 40, 100),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
+      ),
+    );
   }
 
   @override
@@ -188,55 +224,88 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
               children: [
                 SquareBtn(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.chevron_left_rounded,
-                      size: 28, color: AppColors.ink),
+                  child: const Icon(
+                    Icons.chevron_left_rounded,
+                    size: 28,
+                    color: AppColors.ink,
+                  ),
                 ),
                 Text(tr('Новый турнир'), style: ts(17, w: FontWeight.w700)),
                 const SizedBox(width: 48),
               ],
             ),
             const SizedBox(height: 22),
-            Text(tr('Площадка'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            Text(
+              tr('Площадка'),
+              style: ts(13, w: FontWeight.w600, c: AppColors.ink2),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (final v in store.ownerVenues)
-                  PickChip(v.name,
-                      on: venue.id == v.id,
-                      gradient: sportMeta[v.sport]!.g,
-                      onTap: () => pickVenue(v)),
+                  PickChip(
+                    v.name,
+                    on: venue.id == v.id,
+                    gradient: sportMeta[v.sport]!.g,
+                    onTap: () => pickVenue(v),
+                  ),
               ],
             ),
             const SizedBox(height: 16),
-            AppField(
-                controller: title,
-                label: tr('Название турнира'),
-                hint: tr('Например, Кубок весны'),
-                maxLength: 100),
+            Text(
+              tr('Фото турнира'),
+              style: ts(13, w: FontWeight.w600, c: AppColors.ink2),
+            ),
+            const SizedBox(height: 8),
+            PhotoField(
+              bytes: photo,
+              onChanged: (b) => setState(() => photo = b),
+            ),
             const SizedBox(height: 16),
             AppField(
-                controller: desc,
-                label: tr('Описание'),
-                hint: tr('Правила, призы, формат'),
-                maxLength: 300),
+              controller: title,
+              label: tr('Название турнира'),
+              hint: tr('Например, Кубок весны'),
+              maxLength: 100,
+            ),
             const SizedBox(height: 16),
-            Text(tr('Дата'), style: ts(13, w: FontWeight.w600, c: AppColors.ink2)),
+            AppField(
+              controller: desc,
+              label: tr('Описание'),
+              hint: tr('Правила, призы, формат'),
+              maxLength: 300,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              tr('Дата'),
+              style: ts(13, w: FontWeight.w600, c: AppColors.ink2),
+            ),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: pickDate,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.soft,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.calendar_month_rounded, size: 20, color: m.color),
+                    Icon(
+                      Icons.calendar_month_rounded,
+                      size: 20,
+                      color: m.color,
+                    ),
                     const SizedBox(width: 10),
-                    Text('${fmtDate(date)} ${date.year}', style: ts(15, w: FontWeight.w600)),
+                    Text(
+                      '${fmtDate(date)} ${date.year}',
+                      style: ts(15, w: FontWeight.w600),
+                    ),
                   ],
                 ),
               ),
@@ -245,16 +314,26 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
             Row(
               children: [
                 Expanded(
-                  child: _stepper(tr('Начало'), hh(start), start > venue.open,
-                      start < maxStart, (d) => setState(() {
-                            start += d;
-                            count = count.clamp(1, maxCount);
-                          })),
+                  child: _stepper(
+                    tr('Начало'),
+                    hh(start),
+                    start > venue.open,
+                    start < maxStart,
+                    (d) => setState(() {
+                      start += d;
+                      count = count.clamp(1, maxCount);
+                    }),
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _stepper(tr('Продолжительность'), '$count ${hoursWord(count)}',
-                      count > 1, count < maxCount, (d) => setState(() => count += d)),
+                  child: _stepper(
+                    tr('Продолжительность'),
+                    '$count ${hoursWord(count)}',
+                    count > 1,
+                    count < maxCount,
+                    (d) => setState(() => count += d),
+                  ),
                 ),
               ],
             ),
@@ -264,28 +343,35 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
               children: [
                 Expanded(
                   child: AppField(
-                      controller: fee,
-                      label: tr('Взнос'),
-                      prefix: tr('сом'),
-                      keyboard: TextInputType.number,
-                      maxLength: 7),
+                    controller: fee,
+                    label: tr('Взнос'),
+                    prefix: tr('сом'),
+                    keyboard: TextInputType.number,
+                    maxLength: 7,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: AppField(
-                      controller: maxPlayers,
-                      label: tr('Участников'),
-                      keyboard: TextInputType.number,
-                      maxLength: 3),
+                    controller: maxPlayers,
+                    label: tr('Участников'),
+                    keyboard: TextInputType.number,
+                    maxLength: 3,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
-            Text(tr('Часы турнира закрываются для обычных броней.'),
-                style: ts(12, c: AppColors.ink2, h: 1.5)),
+            Text(
+              tr('Часы турнира закрываются для обычных броней.'),
+              style: ts(12, c: AppColors.ink2, h: 1.5),
+            ),
             if (error != null) ...[
               const SizedBox(height: 12),
-              Text(error!, style: ts(13, w: FontWeight.w600, c: AppColors.danger)),
+              Text(
+                error!,
+                style: ts(13, w: FontWeight.w600, c: AppColors.danger),
+              ),
             ],
             const SizedBox(height: 22),
             GradBtn(
@@ -300,19 +386,29 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
     );
   }
 
-  Widget _stepper(String label, String value, bool canMinus, bool canPlus, ValueChanged<int> on) {
+  Widget _stepper(
+    String label,
+    String value,
+    bool canMinus,
+    bool canPlus,
+    ValueChanged<int> on,
+  ) {
     Widget round(IconData icon, VoidCallback? onTap) => GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, size: 20, color: onTap == null ? AppColors.ink3 : AppColors.ink),
-          ),
-        );
+      onTap: onTap,
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(
+          icon,
+          size: 20,
+          color: onTap == null ? AppColors.ink3 : AppColors.ink,
+        ),
+      ),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
@@ -325,10 +421,12 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
           Expanded(
             child: Column(
               children: [
-                Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(11, c: AppColors.ink2)),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ts(11, c: AppColors.ink2),
+                ),
                 Text(value, style: ts(14, w: FontWeight.w800)),
               ],
             ),

@@ -370,6 +370,14 @@ class AppStore extends ChangeNotifier {
     return r;
   }
 
+  Future<String?> uploadTournamentPhoto(Tournament t, Uint8List bytes) async =>
+      (await _tournamentCall(() =>
+              api.post('/owner/tournaments/${t.id}/photo/', {'image': base64Encode(bytes)})))
+          .$2;
+
+  Future<String?> deleteTournamentPhoto(Tournament t) async =>
+      (await _tournamentCall(() => api.delete('/owner/tournaments/${t.id}/photo/'))).$2;
+
   void _afterChange() {
     _slots.clear();
     notifyListeners();

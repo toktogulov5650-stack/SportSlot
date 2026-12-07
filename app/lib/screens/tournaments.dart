@@ -1,9 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../l10n.dart';
 import '../motion.dart';
 import '../models.dart';
-import '../sport_art.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -29,7 +31,10 @@ class TournamentsScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
             children: [
-              Text(tr('Турниры'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
+              Text(
+                tr('Турниры'),
+                style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15),
+              ),
               const SizedBox(height: 22),
               if (items.isEmpty)
                 Empty(
@@ -40,8 +45,12 @@ class TournamentsScreen extends StatelessWidget {
               else
                 for (final (i, t) in items.indexed) ...[
                   FadeSlideIn(
-                      index: i,
-                      child: TournamentCard(t, onTap: () => openTournament(context, t.id))),
+                    index: i,
+                    child: TournamentCard(
+                      t,
+                      onTap: () => openTournament(context, t.id),
+                    ),
+                  ),
                   const SizedBox(height: 14),
                 ],
             ],
@@ -53,7 +62,10 @@ class TournamentsScreen extends StatelessWidget {
 }
 
 void openTournament(BuildContext context, int id) {
-  Navigator.push(context, MaterialPageRoute(builder: (_) => TournamentScreen(id)));
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => TournamentScreen(id)),
+  );
 }
 
 class TournamentCard extends StatelessWidget {
@@ -67,46 +79,79 @@ class TournamentCard extends StatelessWidget {
     final status = t.cancelled
         ? tr('Турнир отменён')
         : t.finished
-            ? tr('Турнир завершён')
-            : null;
+        ? tr('Турнир завершён')
+        : null;
     return OutCard(
       onTap: onTap,
       padding: const EdgeInsets.all(16),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          IconTile(m),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: ts(16, w: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text('${t.venueName} · ${tournamentWhen(t)}',
-                    style: ts(13, c: AppColors.ink2, h: 1.4)),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Tag('${t.playersCount}/${t.maxPlayers}', color: m.color, light: m.light),
-                    Tag(feeLabel(t.fee), color: m.color, light: m.light),
-                    if (status != null)
-                      Tag(status, color: AppColors.danger, light: AppColors.dangerBg)
-                    else if (t.joined)
-                      Tag(tr('Вы записаны'),
-                          color: AppColors.success, light: const Color(0xFFE3F8EC)),
-                  ],
-                ),
-              ],
+          if (t.photoUrl != null) ...[
+            VenueImage(
+              url: t.photoUrl,
+              sport: t.sport,
+              height: 140,
+              radius: Rd.m,
             ),
-          ),
+            const SizedBox(height: Sp.m),
+          ],
+          _body(m, status),
         ],
       ),
+    );
+  }
+
+  Widget _body(SportMeta m, String? status) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        IconTile(m),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: ts(16, w: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${t.venueName} · ${tournamentWhen(t)}',
+                style: ts(13, c: AppColors.ink2, h: 1.4),
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Tag(
+                    '${t.playersCount}/${t.maxPlayers}',
+                    color: m.color,
+                    light: m.light,
+                  ),
+                  Tag(feeLabel(t.fee), color: m.color, light: m.light),
+                  if (status != null)
+                    Tag(
+                      status,
+                      color: AppColors.danger,
+                      light: AppColors.dangerBg,
+                    )
+                  else if (t.joined)
+                    Tag(
+                      tr('Вы записаны'),
+                      color: AppColors.success,
+                      light: const Color(0xFFE3F8EC),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -147,12 +192,61 @@ class _TournamentScreenState extends State<TournamentScreen> {
     toast(context, err ?? tr('Вы вышли из турнира'));
   }
 
+  Future<void> _pickPhoto(Tournament t) async {
+    if (busy) return;
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1200,
+      imageQuality: 78,
+    );
+    if (file == null) return;
+    final Uint8List bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() => busy = true);
+    final err = await store.uploadTournamentPhoto(t, bytes);
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (err != null) toast(context, err);
+  }
+
+  Future<void> _removePhoto(Tournament t) async {
+    if (busy) return;
+    setState(() => busy = true);
+    final err = await store.deleteTournamentPhoto(t);
+    if (!mounted) return;
+    setState(() => busy = false);
+    if (err != null) toast(context, err);
+  }
+
+  Widget _photoBtn(String text, IconData icon, VoidCallback onTap) =>
+      GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: BoxDecoration(
+            color: AppColors.soft,
+            borderRadius: BorderRadius.circular(Rd.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: AppColors.ink),
+              const SizedBox(width: 6),
+              Text(text, style: ts(12, w: FontWeight.w700)),
+            ],
+          ),
+        ),
+      );
+
   void _askCancel(Tournament t) {
     showSheet(context, (sheetCtx) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Отменить турнир?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(
+            tr('Отменить турнир?'),
+            style: ts(26, w: FontWeight.w800, ls: -0.6),
+          ),
           const SizedBox(height: 10),
           Text(
             '${t.title}, ${tournamentWhen(t)}. '
@@ -169,19 +263,26 @@ class _TournamentScreenState extends State<TournamentScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 17),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFFF8A8F), Color(0xFFEF4D55)]),
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFF8A8F), Color(0xFFEF4D55)],
+                ),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
-                child: Text(tr('Да, отменить'),
-                    style: ts(16, w: FontWeight.w700, c: Colors.white)),
+                child: Text(
+                  tr('Да, отменить'),
+                  style: ts(16, w: FontWeight.w700, c: Colors.white),
+                ),
               ),
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text(tr('Оставить'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
+            child: Text(
+              tr('Оставить'),
+              style: ts(14, w: FontWeight.w600, c: AppColors.ink2),
+            ),
           ),
         ],
       );
@@ -195,7 +296,9 @@ class _TournamentScreenState extends State<TournamentScreen> {
       builder: (context, _) {
         final t = store.tournamentById(widget.id);
         if (t == null) {
-          return Scaffold(body: Center(child: Text(tr('Турнир не найден'), style: ts(15))));
+          return Scaffold(
+            body: Center(child: Text(tr('Турнир не найден'), style: ts(15))),
+          );
         }
         final m = sportMeta[t.sport]!;
         final owner = store.me?.isOwner ?? false;
@@ -209,8 +312,11 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   children: [
                     SquareBtn(
                       onTap: () => Navigator.pop(context),
-                      child: const Icon(Icons.chevron_left_rounded,
-                          size: 28, color: AppColors.ink),
+                      child: const Icon(
+                        Icons.chevron_left_rounded,
+                        size: 28,
+                        color: AppColors.ink,
+                      ),
                     ),
                     Text(tr('Турнир'), style: ts(17, w: FontWeight.w700)),
                     const SizedBox(width: 48),
@@ -219,12 +325,15 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 const SizedBox(height: 22),
                 Stack(
                   children: [
-                    SportArt(sport: t.sport, height: 168),
+                    VenueImage(url: t.photoUrl, sport: t.sport, height: 168),
                     Positioned(
                       left: Sp.m,
                       bottom: Sp.m,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: Sp.m, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Sp.m,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.ink,
                           borderRadius: BorderRadius.circular(Rd.pill),
@@ -232,31 +341,78 @@ class _TournamentScreenState extends State<TournamentScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.emoji_events_rounded, size: 16, color: Colors.white),
+                            const Icon(
+                              Icons.emoji_events_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
                             const SizedBox(width: 6),
-                            Text(tr('Турнир'),
-                                style: ts(13, w: FontWeight.w600, c: Colors.white)),
+                            Text(
+                              tr('Турнир'),
+                              style: ts(
+                                13,
+                                w: FontWeight.w600,
+                                c: Colors.white,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ),
                   ],
                 ),
+                if (owner && !t.cancelled && !t.finished) ...[
+                  const SizedBox(height: Sp.s),
+                  Row(
+                    children: [
+                      _photoBtn(
+                        t.photoUrl == null
+                            ? tr('Добавить фото')
+                            : tr('Заменить'),
+                        Icons.add_photo_alternate_outlined,
+                        () => _pickPhoto(t),
+                      ),
+                      if (t.photoUrl != null) ...[
+                        const SizedBox(width: Sp.s),
+                        _photoBtn(
+                          tr('Убрать'),
+                          Icons.delete_outline_rounded,
+                          () => _removePhoto(t),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
                 const SizedBox(height: Sp.m),
-                Text(t.title, style: ts(26, w: FontWeight.w800, ls: -0.6, h: 1.2)),
+                Text(
+                  t.title,
+                  style: ts(26, w: FontWeight.w800, ls: -0.6, h: 1.2),
+                ),
                 const SizedBox(height: Sp.xs),
-                Text('${t.venueName} · ${t.venueAddr}',
-                    style: ts(14, c: AppColors.ink2, h: 1.4)),
+                Text(
+                  '${t.venueName} · ${t.venueAddr}',
+                  style: ts(14, c: AppColors.ink2, h: 1.4),
+                ),
                 const SizedBox(height: Sp.l),
                 OutCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 4,
+                  ),
                   child: Column(
                     children: [
                       KV(tr('Площадка'), t.venueName),
                       KV(tr('Дата'), fmtDate(t.day)),
-                      KV(tr('Время'), '${hh(t.startHour)}–${hh(t.startHour + t.hoursCount)}'),
+                      KV(
+                        tr('Время'),
+                        '${hh(t.startHour)}–${hh(t.startHour + t.hoursCount)}',
+                      ),
                       KV(tr('Взнос'), feeLabel(t.fee)),
-                      KV(tr('Участники'), '${t.playersCount}/${t.maxPlayers}', last: true),
+                      KV(
+                        tr('Участники'),
+                        '${t.playersCount}/${t.maxPlayers}',
+                        last: true,
+                      ),
                     ],
                   ),
                 ),
@@ -265,16 +421,23 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   Text(t.description, style: ts(14, c: AppColors.ink2, h: 1.6)),
                 ],
                 const SizedBox(height: 24),
-                Sec(tr('Участники'), action: '${t.playersCount}/${t.maxPlayers}'),
+                Sec(
+                  tr('Участники'),
+                  action: '${t.playersCount}/${t.maxPlayers}',
+                ),
                 const SizedBox(height: 12),
                 if (t.players.isEmpty)
-                  Text(tr('Пока никто не записался'), style: ts(14, c: AppColors.ink2))
+                  Text(
+                    tr('Пока никто не записался'),
+                    style: ts(14, c: AppColors.ink2),
+                  )
                 else
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final p in t.players) Tag(p, color: m.color, light: m.light),
+                      for (final p in t.players)
+                        Tag(p, color: m.color, light: m.light),
                     ],
                   ),
                 const SizedBox(height: 28),
@@ -289,15 +452,18 @@ class _TournamentScreenState extends State<TournamentScreen> {
 
   Widget _action(Tournament t, SportMeta m, bool owner) {
     if (t.cancelled || t.finished) {
-      return _inactive(t.cancelled ? tr('Турнир отменён') : tr('Турнир завершён'));
+      return _inactive(
+        t.cancelled ? tr('Турнир отменён') : tr('Турнир завершён'),
+      );
     }
     if (owner) {
       return SoftBtn(text: tr('Отменить турнир'), onTap: () => _askCancel(t));
     }
     if (t.joined) {
       return SoftBtn(
-          text: busy ? tr('Подождите…') : tr('Выйти из турнира'),
-          onTap: () => _leave(t));
+        text: busy ? tr('Подождите…') : tr('Выйти из турнира'),
+        onTap: () => _leave(t),
+      );
     }
     if (t.isFull) return _inactive(tr('Мест нет'));
     return GradBtn(
@@ -309,13 +475,15 @@ class _TournamentScreenState extends State<TournamentScreen> {
   }
 
   Widget _inactive(String text) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 17),
-        decoration: BoxDecoration(
-          color: AppColors.soft,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(text,
-            textAlign: TextAlign.center,
-            style: ts(16, w: FontWeight.w700, c: AppColors.ink3)),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 17),
+    decoration: BoxDecoration(
+      color: AppColors.soft,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: ts(16, w: FontWeight.w700, c: AppColors.ink3),
+    ),
+  );
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../amenities.dart';
 import '../l10n.dart';
@@ -457,14 +456,6 @@ class _VenueScreenState extends State<VenueScreen> {
     return m == null ? p : '+996 ${m[1]} ${m[2]} ${m[3]}';
   }
 
-  Future<void> _open(Uri uri) async {
-    var ok = false;
-    try {
-      ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
-    if (!ok && mounted) toast(context, tr('Не удалось открыть приложение'));
-  }
-
   Future<void> _openChat() async {
     final (chat, err) = await store.openChat(v);
     if (!mounted) return;
@@ -476,7 +467,6 @@ class _VenueScreenState extends State<VenueScreen> {
   }
 
   Widget _contact() {
-    final digits = v.phone.replaceAll(RegExp(r'\D'), '');
     final m = sportMeta[v.sport]!;
 
     Widget button(
@@ -534,28 +524,6 @@ class _VenueScreenState extends State<VenueScreen> {
               ),
             ],
           ),
-          if (v.phone.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                button(
-                  tr('Позвонить'),
-                  Icons.call_rounded,
-                  () => _open(Uri(scheme: 'tel', path: '+$digits')),
-                  bg: m.color,
-                  fg: Colors.white,
-                ),
-                const SizedBox(width: 10),
-                button(
-                  tr('Написать в WhatsApp'),
-                  Icons.chat_rounded,
-                  () => _open(Uri.parse('https://wa.me/$digits')),
-                  bg: const Color(0xFFE7F8EE),
-                  fg: const Color(0xFF1B9E55),
-                ),
-              ],
-            ),
-          ],
         ],
       ),
     );

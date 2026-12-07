@@ -165,6 +165,7 @@ class Tournament {
   final int id, venueId, startHour, hoursCount, fee, maxPlayers;
   final String title, description, sport, venueName, venueAddr, venuePhone, dk, status;
   final bool finished;
+  final String? photoUrl;
   int playersCount;
   bool joined;
   List<String> players;
@@ -185,6 +186,7 @@ class Tournament {
     required this.maxPlayers,
     required this.status,
     required this.finished,
+    this.photoUrl,
     this.playersCount = 0,
     this.joined = false,
     this.players = const [],
@@ -206,6 +208,7 @@ class Tournament {
         maxPlayers: j['max_players'],
         status: j['status'],
         finished: j['is_finished'] ?? false,
+        photoUrl: j['photo_url'] == null ? null : '$apiBaseUrl${j['photo_url']}',
         playersCount: j['players_count'] ?? 0,
         joined: j['joined'] ?? false,
         players: ((j['players'] as List?) ?? const []).map((e) => '$e').toList(),
