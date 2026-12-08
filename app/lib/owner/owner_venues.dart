@@ -71,24 +71,34 @@ class OwnerVenuesScreen extends StatelessWidget {
                 ),
               ],
             ),
-            if (list.isNotEmpty) ...[
+            if (store.loading && list.isEmpty) ...[
+              // Пока данные не пришли, показываем «скелет», а не приглашение добавить площадку.
               const SizedBox(height: Sp.l),
-              _statsBar(stats),
+              const Skeleton(height: 96, radius: Rd.l),
               const SizedBox(height: Sp.xl),
-              const _TodaySection(),
-            ],
-            const SizedBox(height: Sp.xl),
-            if (list.isEmpty)
-              _Onboarding(
-                onAdd: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const VenueFormScreen())),
-              )
-            else ...[
-              Sec(tr('Бардык аянтчалар')),
-              const SizedBox(height: Sp.m),
-              for (final (i, v) in list.indexed) ...[
-                FadeSlideIn(index: i, child: _OwnerVenueCard(v)),
+              const VenueCardSkeleton(),
+              const SizedBox(height: Sp.xl),
+              const VenueCardSkeleton(),
+            ] else ...[
+              if (list.isNotEmpty) ...[
+                const SizedBox(height: Sp.l),
+                _statsBar(stats),
                 const SizedBox(height: Sp.xl),
+                const _TodaySection(),
+              ],
+              const SizedBox(height: Sp.xl),
+              if (list.isEmpty)
+                _Onboarding(
+                  onAdd: () => Navigator.push(context,
+                      MaterialPageRoute(builder: (_) => const VenueFormScreen())),
+                )
+              else ...[
+                Sec(tr('Бардык аянтчалар')),
+                const SizedBox(height: Sp.m),
+                for (final (i, v) in list.indexed) ...[
+                  FadeSlideIn(index: i, child: _OwnerVenueCard(v)),
+                  const SizedBox(height: Sp.xl),
+                ],
               ],
             ],
           ],
