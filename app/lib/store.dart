@@ -123,7 +123,7 @@ class AppStore extends ChangeNotifier {
     if (nf == null) return null;
     final d = DateTime.parse(nf.date);
     final diff = DateTime(d.year, d.month, d.day).difference(dayAt(0)).inDays;
-    final label = diff == 0 ? tr('Сегодня') : diff == 1 ? tr('Завтра') : fmtDate(d);
+    final label = diff == 0 ? tr('Бүгүн') : diff == 1 ? tr('Эртең') : fmtDate(d);
     return '$label ${hh(nf.hour)}';
   }
 
@@ -190,9 +190,9 @@ class AppStore extends ChangeNotifier {
   }
 
   String? checkRegistration(String name, String emailInput, String password) {
-    if (name.trim().length < 2) return tr('Введите имя');
-    if (!isValidEmail(normEmail(emailInput))) return tr('Введите корректный email');
-    if (password.length < 6) return tr('Пароль — минимум 6 символов');
+    if (name.trim().length < 2) return tr('Атыңызды киргизиңиз');
+    if (!isValidEmail(normEmail(emailInput))) return tr('Туура email киргизиңиз');
+    if (password.length < 6) return tr('Сырсөз — кеминде 6 белги');
     return null;
   }
 

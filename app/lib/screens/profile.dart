@@ -22,13 +22,13 @@ class ProfileScreen extends StatelessWidget {
         if (owner) {
           final all = store.ownerBookings.where((b) => b.status == 'active').length;
           stats = [
-            ('${store.ownerVenues.length}', tr('Площадок')),
-            ('$all', tr('Броней')),
+            ('${store.ownerVenues.length}', tr('Аянтча')),
+            ('$all', tr('Бронь')),
             (
               store.ownerStats == null
                   ? '—'
                   : money(store.ownerStats!.weekRevenue).replaceAll(' сом', ''),
-              tr('За неделю')
+              tr('Жуманын ичинде')
             ),
           ];
         } else {
@@ -44,9 +44,9 @@ class ProfileScreen extends StatelessWidget {
                   .first
                   .key;
           stats = [
-            ('${done.length}', tr('Броней')),
-            ('$hours', tr('Часов')),
-            (fav, tr('Любимый')),
+            ('${done.length}', tr('Бронь')),
+            ('$hours', tr('Саат')),
+            (fav, tr('Сүйүктүү')),
           ];
         }
 
@@ -72,17 +72,17 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   _Row(
                     icon: Icons.person_outline_rounded,
-                    title: tr('Личные данные'),
-                    subtitle: tr('Имя, email, роль'),
+                    title: tr('Жеке маалыматтар'),
+                    subtitle: tr('Аты, email, ролу'),
                     tint: sportMeta['Футбол']!,
                     onTap: () => _personal(context, u.name, u.email, owner),
                   ),
                   _Row(
                     icon: owner ? Icons.storefront_rounded : Icons.bookmark_border_rounded,
-                    title: owner ? tr('Мои площадки') : tr('Избранное'),
+                    title: owner ? tr('Менин аянтчаларым') : tr('Тандалмалар'),
                     subtitle: owner
-                        ? trf('Всего площадок: {n}', {'n': store.ownerVenues.length})
-                        : (favCount == 0 ? tr('Пока пусто') : trf('Сохранено: {n}', {'n': favCount})),
+                        ? trf('Жалпы аянтчалар: {n}', {'n': store.ownerVenues.length})
+                        : (favCount == 0 ? tr('Азырынча бош') : trf('Сакталган: {n}', {'n': favCount})),
                     tint: sportMeta['Теннис']!,
                     onTap: () {
                       if (owner) {
@@ -94,8 +94,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   _Row(
                     icon: Icons.help_outline_rounded,
-                    title: tr('Помощь'),
-                    subtitle: tr('Как всё работает'),
+                    title: tr('Жардам'),
+                    subtitle: tr('Баары кантип иштейт'),
                     tint: sportMeta['Волейбол']!,
                     last: true,
                     onTap: () => _help(context, owner),
@@ -118,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
                     const Icon(Icons.logout_rounded,
                         size: 20, color: AppColors.danger),
                     const SizedBox(width: 8),
-                    Text(tr('Выйти'),
+                    Text(tr('Чыгуу'),
                         style: ts(15, w: FontWeight.w700, c: AppColors.danger)),
                   ],
                 ),
@@ -168,7 +168,7 @@ class ProfileScreen extends StatelessWidget {
                       color: m.light,
                       borderRadius: BorderRadius.circular(Rd.pill),
                     ),
-                    child: Text(owner ? tr('Владелец площадок') : tr('Игрок'),
+                    child: Text(owner ? tr('Аянтчалардын ээси') : tr('Оюнчу'),
                         style: ts(12, w: FontWeight.w700, c: accent)),
                   ),
                 ],
@@ -213,15 +213,15 @@ class ProfileScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Личные данные'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Жеке маалыматтар'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 8),
-          KV(tr('Имя'), name),
+          KV(tr('Аты'), name),
           KV('Email', email),
-          KV(tr('Роль'), owner ? tr('Владелец площадок') : tr('Игрок'), last: true),
+          KV(tr('Ролу'), owner ? tr('Аянтчалардын ээси') : tr('Оюнчу'), last: true),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text(tr('Закрыть'),
+            child: Text(tr('Жабуу'),
                 style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],
@@ -235,13 +235,13 @@ class ProfileScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Избранное'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Тандалмалар'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 14),
           if (list.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                tr('Пока пусто. Нажмите на закладку рядом с площадкой, чтобы сохранить её.'),
+                tr('Азырынча бош. Сактоо үчүн аянтчанын жанындагы белгини басыңыз.'),
                 style: ts(14, c: AppColors.ink2, h: 1.6),
               ),
             )
@@ -269,7 +269,7 @@ class ProfileScreen extends StatelessWidget {
             ],
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text(tr('Закрыть'),
+            child: Text(tr('Жабуу'),
                 style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],
@@ -280,21 +280,21 @@ class ProfileScreen extends StatelessWidget {
   void _help(BuildContext context, bool owner) {
     final tips = owner
         ? [
-            tr('Добавьте площадку на вкладке «Площадки» и задайте рабочие часы.'),
-            tr('В «Расписании» нажмите на свободный час, чтобы закрыть его для броней.'),
-            tr('Отменить бронь клиента можно с причиной, он получит уведомление.'),
+            tr('«Аянтчалар» өтмөгүндө аянтча кошуп, иш сааттарын коюңуз.'),
+            tr('«Жадыбалда» бош саатты басып, аны брондоо үчүн жабыңыз.'),
+            tr('Кардардын бронун себеби менен жокко чыгарууга болот, ал билдирме алат.'),
           ]
         : [
-            tr('Выберите вид спорта, площадку, день и время, затем нажмите «Забронировать».'),
-            tr('Можно выбрать до 4 часов подряд.'),
-            tr('Бронь отменяется не позже чем за час до начала.'),
-            tr('Если данные не обновились, потяните главный экран вниз.'),
+            tr('Спорт түрүн, аянтчаны, күндү жана убакытты тандап, андан соң «Брондоо» баскычын басыңыз.'),
+            tr('Катары менен 4 саатка чейин тандоого болот.'),
+            tr('Бронду башталганга чейин кеминде бир саат мурун жокко чыгарууга болот.'),
+            tr('Эгер маалымат жаңыланбаса, башкы экранды ылдый тартыңыз.'),
           ];
     showSheet(context, (sheetCtx) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Как всё работает'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Баары кантип иштейт'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 14),
           for (final t in tips) ...[
             Row(
@@ -314,7 +314,7 @@ class ProfileScreen extends StatelessWidget {
           ],
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text(tr('Понятно'),
+            child: Text(tr('Түшүндүм'),
                 style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],

@@ -15,7 +15,7 @@ class DoneScreen extends StatelessWidget {
 
   Future<void> _go(BuildContext context, Uri uri) async {
     final ok = await openUrl(uri);
-    if (!ok && context.mounted) toast(context, tr('Не удалось открыть'));
+    if (!ok && context.mounted) toast(context, tr('Ачуу мүмкүн болгон жок'));
   }
 
   @override
@@ -45,13 +45,13 @@ class DoneScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: Sp.l),
-                    Text(tr('Забронировано'), style: ts(28, w: FontWeight.w800, ls: -0.8)),
+                    Text(tr('Брондолду'), style: ts(28, w: FontWeight.w800, ls: -0.8)),
                     const SizedBox(height: Sp.xl),
                     _ticket(m, accent, n),
                     const SizedBox(height: Sp.l),
                     Row(
                       children: [
-                        _action(Icons.event_rounded, tr('Добавить в календарь'), accent, m.light,
+                        _action(Icons.event_rounded, tr('Календарга кошуу'), accent, m.light,
                             () => _go(
                                 context,
                                 calendarUri(
@@ -59,14 +59,14 @@ class DoneScreen extends StatelessWidget {
                                   start: booking.start,
                                   end: booking.end,
                                   location: venue.addr,
-                                  details: '${tr('Код брони')}: ${booking.code}',
+                                  details: '${tr('Бронь коду')}: ${booking.code}',
                                 ))),
                         const SizedBox(width: Sp.s),
-                        _action(Icons.directions_rounded, tr('Маршрут'), accent, m.light,
+                        _action(Icons.directions_rounded, tr('Жол көрсөтүү'), accent, m.light,
                             () => _go(context, mapsUri(venue.addr))),
                         if (venue.phone.isNotEmpty) ...[
                           const SizedBox(width: Sp.s),
-                          _action(Icons.call_rounded, tr('Позвонить'), accent, m.light,
+                          _action(Icons.call_rounded, tr('Чалуу'), accent, m.light,
                               () => _go(context, Uri(scheme: 'tel', path: venue.phone))),
                         ],
                       ],
@@ -80,7 +80,7 @@ class DoneScreen extends StatelessWidget {
               child: Column(
                 children: [
                   GradBtn(
-                    text: tr('Мои брони'),
+                    text: tr('Менин брондорум'),
                     gradient: m.g,
                     glow: m.glow,
                     onTap: () {
@@ -90,7 +90,7 @@ class DoneScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: Sp.m),
                   SoftBtn(
-                    text: tr('На главную'),
+                    text: tr('Башкы бетке'),
                     onTap: () {
                       store.tab.value = 0;
                       Navigator.popUntil(context, (r) => r.isFirst);
@@ -144,9 +144,9 @@ class DoneScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Sp.l, vertical: Sp.l),
             child: Row(
               children: [
-                _cell(tr('Дата'), fmtDate(booking.day)),
-                _cell(tr('Время'), '${hh(booking.hours.first)}–${hh(booking.hours.last + 1)}'),
-                _cell(tr('Продолжительность'), '$n ${hoursWord(n)}'),
+                _cell(tr('Күнү'), fmtDate(booking.day)),
+                _cell(tr('Убакыт'), '${hh(booking.hours.first)}–${hh(booking.hours.last + 1)}'),
+                _cell(tr('Узактыгы'), '$n ${hoursWord(n)}'),
               ],
             ),
           ),
@@ -160,7 +160,7 @@ class DoneScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                Text(tr('Код брони'), style: ts(12, c: AppColors.ink2)),
+                Text(tr('Бронь коду'), style: ts(12, c: AppColors.ink2)),
                 const SizedBox(height: Sp.xs),
                 Text(booking.code,
                     style: ts(30, w: FontWeight.w800, ls: 1.5)),

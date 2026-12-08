@@ -60,7 +60,7 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> finish() async {
     if (busy) return;
     if (role == null) {
-      setState(() => error = tr('Выберите, кто вы'));
+      setState(() => error = tr('Кимдигиңизди тандаңыз'));
       return;
     }
     setState(() => busy = true);
@@ -99,12 +99,12 @@ class _AuthScreenState extends State<AuthScreen> {
             const BrandHeader(),
             const SizedBox(height: Sp.xxl),
             Text(
-              register ? tr('Регистрация') : tr('Вход'),
+              register ? tr('Катталуу') : tr('Кирүү'),
               style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15),
             ),
             const SizedBox(height: Sp.xl),
             if (register) ...[
-              AppField(controller: name, label: tr('Имя')),
+              AppField(controller: name, label: tr('Аты')),
               const SizedBox(height: 16),
             ],
             AppField(
@@ -113,7 +113,7 @@ class _AuthScreenState extends State<AuthScreen> {
               keyboard: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),
-            AppField(controller: pass, label: tr('Пароль'), obscure: true),
+            AppField(controller: pass, label: tr('Сырсөз'), obscure: true),
             if (error != null) ...[
               const SizedBox(height: 14),
               Text(
@@ -123,7 +123,7 @@ class _AuthScreenState extends State<AuthScreen> {
             ],
             const SizedBox(height: 28),
             GradBtn(
-              text: busy ? tr('Подождите…') : (register ? tr('Продолжить') : tr('Войти')),
+              text: busy ? tr('Күтө туруңуз…') : (register ? tr('Улантуу') : tr('Кирүү')),
               gradient: m.g,
               glow: m.glow,
               onTap: submit,
@@ -134,7 +134,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 const Expanded(child: Divider(color: AppColors.line, height: 1)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(tr('или'), style: ts(13, c: AppColors.ink2)),
+                  child: Text(tr('же'), style: ts(13, c: AppColors.ink2)),
                 ),
                 const Expanded(child: Divider(color: AppColors.line, height: 1)),
               ],
@@ -151,11 +151,11 @@ class _AuthScreenState extends State<AuthScreen> {
                 child: Text.rich(
                   textAlign: TextAlign.center,
                   TextSpan(
-                    text: register ? tr('Уже есть аккаунт? ') : tr('Нет аккаунта? '),
+                    text: register ? tr('Аккаунтуңуз барбы? ') : tr('Аккаунтуңуз жокпу? '),
                     style: ts(15, c: AppColors.ink2),
                     children: [
                       TextSpan(
-                        text: register ? tr('Войти') : tr('Создать'),
+                        text: register ? tr('Кирүү') : tr('Түзүү'),
                         style: ts(15, w: FontWeight.w700, c: AppColors.pri),
                       ),
                     ],
@@ -201,21 +201,21 @@ class _AuthScreenState extends State<AuthScreen> {
                     const BrandHeader(compact: true),
                     const SizedBox(height: Sp.xxl),
                     Text(
-                      tr('Кто вы?'),
+                      tr('Сиз кимсиз?'),
                       style: ts(34, w: FontWeight.w800, ls: -1, h: 1.08),
                     ),
                     const SizedBox(height: 28),
                     _role(
                       'user',
-                      tr('Игрок'),
-                      tr('Ищу площадки и бронирую время'),
+                      tr('Оюнчу'),
+                      tr('Аянтчаларды издеп, убакытты брондойм'),
                       Icons.sports_soccer_rounded,
                     ),
                     const SizedBox(height: 14),
                     _role(
                       'owner',
-                      tr('Владелец'),
-                      tr('Сдаю площадки и управляю бронями'),
+                      tr('Ээси'),
+                      tr('Аянтчаларды ижарага берем жана брондорду башкарам'),
                       Icons.storefront_rounded,
                     ),
                     if (error != null) ...[
@@ -227,7 +227,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     ],
                     const SizedBox(height: 28),
                     GradBtn(
-                      text: busy ? tr('Подождите…') : tr('Готово'),
+                      text: busy ? tr('Күтө туруңуз…') : tr('Даяр'),
                       gradient: _roleMeta(role).g,
                       glow: _roleMeta(role).glow,
                       onTap: finish,

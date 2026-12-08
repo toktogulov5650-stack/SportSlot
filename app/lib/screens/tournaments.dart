@@ -13,7 +13,7 @@ import '../widgets.dart';
 String tournamentWhen(Tournament t) =>
     '${fmtDate(t.day)} · ${hh(t.startHour)}–${hh(t.startHour + t.hoursCount)}';
 
-String feeLabel(int fee) => fee == 0 ? tr('Бесплатно') : money(fee);
+String feeLabel(int fee) => fee == 0 ? tr('Акысыз') : money(fee);
 
 /// Вкладка «Турнирлер» у игрока: предстоящие турниры на всех площадках.
 class TournamentsScreen extends StatelessWidget {
@@ -32,15 +32,15 @@ class TournamentsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
             children: [
               Text(
-                tr('Турниры'),
+                tr('Турнирлер'),
                 style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15),
               ),
               const SizedBox(height: 22),
               if (items.isEmpty)
                 Empty(
                   icon: Icons.emoji_events_outlined,
-                  text: tr('Пока нет турниров'),
-                  hint: tr('Новые турниры появятся здесь'),
+                  text: tr('Азырынча турнирлер жок'),
+                  hint: tr('Жаңы турнирлер ушул жерде пайда болот'),
                 )
               else
                 for (final (i, t) in items.indexed) ...[
@@ -77,9 +77,9 @@ class TournamentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = sportMeta[t.sport]!;
     final status = t.cancelled
-        ? tr('Турнир отменён')
+        ? tr('Турнир жокко чыгарылды')
         : t.finished
-        ? tr('Турнир завершён')
+        ? tr('Турнир аяктады')
         : null;
     return OutCard(
       onTap: onTap,
@@ -142,7 +142,7 @@ class TournamentCard extends StatelessWidget {
                     )
                   else if (t.joined)
                     Tag(
-                      tr('Вы записаны'),
+                      tr('Сиз катталгансыз'),
                       color: AppColors.success,
                       light: const Color(0xFFE3F8EC),
                     ),
@@ -180,7 +180,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final (_, err) = await store.joinTournament(t);
     if (!mounted) return;
     setState(() => busy = false);
-    toast(context, err ?? tr('Вы записаны на турнир'));
+    toast(context, err ?? tr('Сиз турнирге катталдыңыз'));
   }
 
   Future<void> _leave(Tournament t) async {
@@ -189,7 +189,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
     final (_, err) = await store.leaveTournament(t);
     if (!mounted) return;
     setState(() => busy = false);
-    toast(context, err ?? tr('Вы вышли из турнира'));
+    toast(context, err ?? tr('Сиз турнирден чыктыңыз'));
   }
 
   Future<void> _pickPhoto(Tournament t) async {
@@ -244,13 +244,13 @@ class _TournamentScreenState extends State<TournamentScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            tr('Отменить турнир?'),
+            tr('Турнир жокко чыгарылсынбы?'),
             style: ts(26, w: FontWeight.w800, ls: -0.6),
           ),
           const SizedBox(height: 10),
           Text(
             '${t.title}, ${tournamentWhen(t)}. '
-            '${tr('Все записавшиеся получат уведомление, часы площадки снова станут свободными.')}',
+            '${tr('Катталгандардын баарына билдирме барат, аянтчанын убактысы кайра бош болот.')}',
             style: ts(14, c: AppColors.ink2, h: 1.6),
           ),
           const SizedBox(height: 18),
@@ -258,7 +258,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
             onTap: () async {
               Navigator.pop(sheetCtx);
               final (_, err) = await store.cancelTournament(t);
-              if (mounted) toast(context, err ?? tr('Турнир отменён'));
+              if (mounted) toast(context, err ?? tr('Турнир жокко чыгарылды'));
             },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 17),
@@ -270,7 +270,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
               ),
               child: Center(
                 child: Text(
-                  tr('Да, отменить'),
+                  tr('Ооба, жокко чыгаруу'),
                   style: ts(16, w: FontWeight.w700, c: Colors.white),
                 ),
               ),
@@ -280,7 +280,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
             child: Text(
-              tr('Оставить'),
+              tr('Калтыруу'),
               style: ts(14, w: FontWeight.w600, c: AppColors.ink2),
             ),
           ),
@@ -297,7 +297,7 @@ class _TournamentScreenState extends State<TournamentScreen> {
         final t = store.tournamentById(widget.id);
         if (t == null) {
           return Scaffold(
-            body: Center(child: Text(tr('Турнир не найден'), style: ts(15))),
+            body: Center(child: Text(tr('Турнир табылган жок'), style: ts(15))),
           );
         }
         final m = sportMeta[t.sport]!;
@@ -367,15 +367,15 @@ class _TournamentScreenState extends State<TournamentScreen> {
                     children: [
                       _photoBtn(
                         t.photoUrl == null
-                            ? tr('Добавить фото')
-                            : tr('Заменить'),
+                            ? tr('Сүрөт кошуу')
+                            : tr('Алмаштыруу'),
                         Icons.add_photo_alternate_outlined,
                         () => _pickPhoto(t),
                       ),
                       if (t.photoUrl != null) ...[
                         const SizedBox(width: Sp.s),
                         _photoBtn(
-                          tr('Убрать'),
+                          tr('Алып салуу'),
                           Icons.delete_outline_rounded,
                           () => _removePhoto(t),
                         ),
@@ -401,15 +401,15 @@ class _TournamentScreenState extends State<TournamentScreen> {
                   ),
                   child: Column(
                     children: [
-                      KV(tr('Площадка'), t.venueName),
-                      KV(tr('Дата'), fmtDate(t.day)),
+                      KV(tr('Аянтча'), t.venueName),
+                      KV(tr('Күнү'), fmtDate(t.day)),
                       KV(
-                        tr('Время'),
+                        tr('Убакыт'),
                         '${hh(t.startHour)}–${hh(t.startHour + t.hoursCount)}',
                       ),
-                      KV(tr('Взнос'), feeLabel(t.fee)),
+                      KV(tr('Катышуу акысы'), feeLabel(t.fee)),
                       KV(
-                        tr('Участники'),
+                        tr('Катышуучулар'),
                         '${t.playersCount}/${t.maxPlayers}',
                         last: true,
                       ),
@@ -422,13 +422,13 @@ class _TournamentScreenState extends State<TournamentScreen> {
                 ],
                 const SizedBox(height: 24),
                 Sec(
-                  tr('Участники'),
+                  tr('Катышуучулар'),
                   action: '${t.playersCount}/${t.maxPlayers}',
                 ),
                 const SizedBox(height: 12),
                 if (t.players.isEmpty)
                   Text(
-                    tr('Пока никто не записался'),
+                    tr('Азырынча эч ким катталган жок'),
                     style: ts(14, c: AppColors.ink2),
                   )
                 else
@@ -453,21 +453,21 @@ class _TournamentScreenState extends State<TournamentScreen> {
   Widget _action(Tournament t, SportMeta m, bool owner) {
     if (t.cancelled || t.finished) {
       return _inactive(
-        t.cancelled ? tr('Турнир отменён') : tr('Турнир завершён'),
+        t.cancelled ? tr('Турнир жокко чыгарылды') : tr('Турнир аяктады'),
       );
     }
     if (owner) {
-      return SoftBtn(text: tr('Отменить турнир'), onTap: () => _askCancel(t));
+      return SoftBtn(text: tr('Турнирди жокко чыгаруу'), onTap: () => _askCancel(t));
     }
     if (t.joined) {
       return SoftBtn(
-        text: busy ? tr('Подождите…') : tr('Выйти из турнира'),
+        text: busy ? tr('Күтө туруңуз…') : tr('Турнирден чыгуу'),
         onTap: () => _leave(t),
       );
     }
-    if (t.isFull) return _inactive(tr('Мест нет'));
+    if (t.isFull) return _inactive(tr('Орун жок'));
     return GradBtn(
-      text: busy ? tr('Подождите…') : tr('Участвовать'),
+      text: busy ? tr('Күтө туруңуз…') : tr('Катышуу'),
       gradient: m.g,
       glow: m.glow,
       onTap: () => _join(t),

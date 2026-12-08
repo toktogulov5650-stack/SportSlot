@@ -33,12 +33,12 @@ class OwnerTournamentsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    tr('Турниры'),
+                    tr('Турнирлер'),
                     style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15),
                   ),
                   GestureDetector(
                     onTap: noVenues
-                        ? () => toast(context, tr('Сначала добавьте площадку'))
+                        ? () => toast(context, tr('Адегенде аянтча кошуңуз'))
                         : () => Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -74,11 +74,11 @@ class OwnerTournamentsScreen extends StatelessWidget {
                 Empty(
                   icon: Icons.emoji_events_outlined,
                   text: noVenues
-                      ? tr('Сначала добавьте площадку')
-                      : tr('Пока нет турниров'),
+                      ? tr('Адегенде аянтча кошуңуз')
+                      : tr('Азырынча турнирлер жок'),
                   hint: noVenues
                       ? null
-                      : tr('Создайте первый турнир кнопкой «+»'),
+                      : tr('Биринчи турнирди «+» баскычы менен түзүңүз'),
                 )
               else
                 for (final (i, t) in items.indexed) ...[
@@ -154,11 +154,11 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
     final mp = int.tryParse(maxPlayers.text.trim());
     String? err;
     if (title.text.trim().length < 3) {
-      err = tr('Введите название турнира');
+      err = tr('Турнирдин аталышын киргизиңиз');
     } else if (fe == null || fe < 0) {
-      err = tr('Введите взнос');
+      err = tr('Катышуу акысын киргизиңиз');
     } else if (mp == null || mp < 2 || mp > 200) {
-      err = tr('Участников должно быть от 2 до 200');
+      err = tr('Катышуучу 2ден 200гө чейин болушу керек');
     }
     if (err != null) {
       setState(() => error = err);
@@ -196,8 +196,8 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
       SnackBar(
         content: Text(
           photoError == null
-              ? tr('Турнир создан')
-              : trf('Турнир создан, но фото не загрузилось: {e}', {
+              ? tr('Турнир түзүлдү')
+              : trf('Турнир түзүлдү, бирок сүрөт жүктөлгөн жок: {e}', {
                   'e': photoError,
                 }),
           textAlign: TextAlign.center,
@@ -230,13 +230,13 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
                     color: AppColors.ink,
                   ),
                 ),
-                Text(tr('Новый турнир'), style: ts(17, w: FontWeight.w700)),
+                Text(tr('Жаңы турнир'), style: ts(17, w: FontWeight.w700)),
                 const SizedBox(width: 48),
               ],
             ),
             const SizedBox(height: 22),
             Text(
-              tr('Площадка'),
+              tr('Аянтча'),
               style: ts(13, w: FontWeight.w600, c: AppColors.ink2),
             ),
             const SizedBox(height: 10),
@@ -255,7 +255,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              tr('Фото турнира'),
+              tr('Турнирдин сүрөтү'),
               style: ts(13, w: FontWeight.w600, c: AppColors.ink2),
             ),
             const SizedBox(height: 8),
@@ -266,20 +266,20 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
             const SizedBox(height: 16),
             AppField(
               controller: title,
-              label: tr('Название турнира'),
-              hint: tr('Например, Кубок весны'),
+              label: tr('Турнирдин аталышы'),
+              hint: tr('Мисалы, Жазгы кубок'),
               maxLength: 100,
             ),
             const SizedBox(height: 16),
             AppField(
               controller: desc,
-              label: tr('Описание'),
-              hint: tr('Правила, призы, формат'),
+              label: tr('Сүрөттөмө'),
+              hint: tr('Эрежелер, байгелер, формат'),
               maxLength: 300,
             ),
             const SizedBox(height: 16),
             Text(
-              tr('Дата'),
+              tr('Күнү'),
               style: ts(13, w: FontWeight.w600, c: AppColors.ink2),
             ),
             const SizedBox(height: 8),
@@ -315,7 +315,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
               children: [
                 Expanded(
                   child: _stepper(
-                    tr('Начало'),
+                    tr('Башталышы'),
                     hh(start),
                     start > venue.open,
                     start < maxStart,
@@ -328,7 +328,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _stepper(
-                    tr('Продолжительность'),
+                    tr('Узактыгы'),
                     '$count ${hoursWord(count)}',
                     count > 1,
                     count < maxCount,
@@ -344,7 +344,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
                 Expanded(
                   child: AppField(
                     controller: fee,
-                    label: tr('Взнос'),
+                    label: tr('Катышуу акысы'),
                     prefix: tr('сом'),
                     keyboard: TextInputType.number,
                     maxLength: 7,
@@ -354,7 +354,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
                 Expanded(
                   child: AppField(
                     controller: maxPlayers,
-                    label: tr('Участников'),
+                    label: tr('Катышуучулар'),
                     keyboard: TextInputType.number,
                     maxLength: 3,
                   ),
@@ -363,7 +363,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              tr('Часы турнира закрываются для обычных броней.'),
+              tr('Турнирдин убактысы кадимки брондоо үчүн жабылат.'),
               style: ts(12, c: AppColors.ink2, h: 1.5),
             ),
             if (error != null) ...[
@@ -375,7 +375,7 @@ class _TournamentFormScreenState extends State<TournamentFormScreen> {
             ],
             const SizedBox(height: 22),
             GradBtn(
-              text: saving ? tr('Подождите…') : tr('Создать турнир'),
+              text: saving ? tr('Күтө туруңуз…') : tr('Турнир түзүү'),
               gradient: m.g,
               glow: m.glow,
               onTap: save,

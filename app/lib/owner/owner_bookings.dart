@@ -22,11 +22,11 @@ void askOwnerCancel(BuildContext context, Booking b) {
       builder: (_, setS) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Отменить бронь?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Бронь жокко чыгарылсынбы?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 10),
           Text(
             '${b.userName} · ${b.venueName}, ${fmtDate(b.day)}, '
-            '${hh(b.hours.first)}–${hh(b.hours.last + 1)}. ${tr('Клиент получит уведомление с причиной.')}',
+            '${hh(b.hours.first)}–${hh(b.hours.last + 1)}. ${tr('Кардар себеби менен билдирме алат.')}',
             style: ts(14, c: AppColors.ink2, h: 1.6),
           ),
           const SizedBox(height: 16),
@@ -47,7 +47,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
               Navigator.pop(sheetCtx);
               final err = await store.cancelByOwner(b, reason);
               if (!context.mounted) return;
-              toast(context, err ?? tr('Бронь отменена, клиент уведомлён'));
+              toast(context, err ?? tr('Бронь жокко чыгарылды, кардарга билдирилди'));
             },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 17),
@@ -63,7 +63,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
                       spreadRadius: -10)
                 ],
               ),
-              child: Text(tr('Да, отменить'),
+              child: Text(tr('Ооба, жокко чыгаруу'),
                   textAlign: TextAlign.center,
                   style: ts(16, w: FontWeight.w700, c: Colors.white)),
             ),
@@ -71,7 +71,7 @@ void askOwnerCancel(BuildContext context, Booking b) {
           const SizedBox(height: 4),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text(tr('Оставить'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
+            child: Text(tr('Калтыруу'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],
       ),
@@ -103,7 +103,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
           children: [
-            Text(tr('Брони'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
+            Text(tr('Брондор'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(4),
@@ -113,8 +113,8 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
               ),
               child: Row(
                 children: [
-                  _tab('${tr('Предстоящие')}${upCount > 0 ? ' · $upCount' : ''}', true),
-                  _tab(tr('История'), false),
+                  _tab('${tr('Алдыдагылар')}${upCount > 0 ? ' · $upCount' : ''}', true),
+                  _tab(tr('Тарых'), false),
                 ],
               ),
             ),
@@ -122,7 +122,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
             if (items.isEmpty)
               Empty(
                 icon: Icons.receipt_long_outlined,
-                text: upcoming ? tr('Предстоящих броней нет') : tr('История пуста'),
+                text: upcoming ? tr('Алдыдагы брондор жок') : tr('Тарых бош'),
               )
             else
               for (final (i, b) in items.indexed) ...[
@@ -171,10 +171,10 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     final up = b.upcoming;
     final cancelled = b.status == 'cancelled';
     final label = cancelled
-        ? (b.cancelledBy == 'owner' ? tr('Отменена вами') : tr('Отменил клиент'))
+        ? (b.cancelledBy == 'owner' ? tr('Сиз жокко чыгардыңыз') : tr('Кардар жокко чыгарды'))
         : up
-            ? tr('Активна')
-            : tr('Завершена');
+            ? tr('Активдүү')
+            : tr('Аякталды');
     final accent = readable(m.color, m.light, min: 3);
     return OutCard(
       padding: const EdgeInsets.all(Sp.l),
@@ -208,7 +208,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                     GestureDetector(
                       onTap: () {
                         Clipboard.setData(ClipboardData(text: b.userEmail));
-                        toast(context, tr('Email скопирован'));
+                        toast(context, tr('Email көчүрүлдү'));
                       },
                       child: Text(b.userEmail,
                           maxLines: 1,
@@ -279,7 +279,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                       color: AppColors.dangerBg,
                       borderRadius: BorderRadius.circular(Rd.pill),
                     ),
-                    child: Text(tr('Отменить'),
+                    child: Text(tr('Жокко чыгаруу'),
                         style: ts(13, w: FontWeight.w700, c: AppColors.danger)),
                   ),
                 ),
@@ -287,7 +287,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
           ),
           if (cancelled && b.reason != null) ...[
             const SizedBox(height: Sp.s),
-            Text('${tr('Причина: ')}${tr(b.reason!)}', style: ts(12, c: AppColors.ink2)),
+            Text('${tr('Себеби: ')}${tr(b.reason!)}', style: ts(12, c: AppColors.ink2)),
           ],
         ],
       ),

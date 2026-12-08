@@ -21,18 +21,18 @@ class _MineScreenState extends State<MineScreen> {
   void askCancel(Booking b) {
     final mins = b.start.difference(DateTime.now()).inMinutes;
     if (mins < cancelBeforeMin) {
-      toast(context, tr('Отмена возможна не позже чем за 1 час'));
+      toast(context, tr('Башталганга чейин кеминде 1 саат мурун гана жокко чыгарууга болот'));
       return;
     }
     showSheet(context, (sheetCtx) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(tr('Отменить бронь?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
+          Text(tr('Бронь жокко чыгарылсынбы?'), style: ts(26, w: FontWeight.w800, ls: -0.6)),
           const SizedBox(height: 10),
           Text(
             '${b.venueName}, ${fmtDate(b.day)}, ${hh(b.hours.first)}–${hh(b.hours.last + 1)}. '
-            '${tr('Время снова станет доступным для других.')}',
+            '${tr('Убакыт башкалар үчүн кайра жеткиликтүү болот.')}',
             style: ts(14, c: AppColors.ink2, h: 1.6),
           ),
           const SizedBox(height: 18),
@@ -40,7 +40,7 @@ class _MineScreenState extends State<MineScreen> {
             onTap: () async {
               Navigator.pop(sheetCtx);
               final err = await store.cancelByUser(b);
-              if (mounted) toast(context, err ?? tr('Бронь отменена'));
+              if (mounted) toast(context, err ?? tr('Бронь жокко чыгарылды'));
             },
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 17),
@@ -57,14 +57,14 @@ class _MineScreenState extends State<MineScreen> {
                 ],
               ),
               child: Center(
-                  child: Text(tr('Да, отменить'),
+                  child: Text(tr('Ооба, жокко чыгаруу'),
                       style: ts(16, w: FontWeight.w700, c: Colors.white))),
             ),
           ),
           const SizedBox(height: 4),
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
-            child: Text(tr('Оставить'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
+            child: Text(tr('Калтыруу'), style: ts(14, w: FontWeight.w600, c: AppColors.ink2)),
           ),
         ],
       );
@@ -84,7 +84,7 @@ class _MineScreenState extends State<MineScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
           children: [
-            Text(tr('Мои брони'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
+            Text(tr('Менин брондорум'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(4),
@@ -94,8 +94,8 @@ class _MineScreenState extends State<MineScreen> {
               ),
               child: Row(
                 children: [
-                  _tab('${tr('Активные')}${upcomingCount > 0 ? ' · $upcomingCount' : ''}', true),
-                  _tab(tr('История'), false),
+                  _tab('${tr('Активдүү')}${upcomingCount > 0 ? ' · $upcomingCount' : ''}', true),
+                  _tab(tr('Тарых'), false),
                 ],
               ),
             ),
@@ -103,11 +103,11 @@ class _MineScreenState extends State<MineScreen> {
             if (items.isEmpty)
               Empty(
                 icon: Icons.calendar_month_outlined,
-                text: active ? tr('Активных броней нет') : tr('История пуста'),
-                hint: active ? tr('Площадку можно забронировать за минуту') : null,
+                text: active ? tr('Активдүү брондор жок') : tr('Тарых бош'),
+                hint: active ? tr('Аянтчаны бир мүнөттө брондой аласыз') : null,
                 action: active
                     ? GradBtn(
-                        text: tr('Найти площадку'),
+                        text: tr('Аянтча издөө'),
                         gradient: sportMeta['Футбол']!.g,
                         glow: sportMeta['Футбол']!.glow,
                         expand: false,
@@ -156,7 +156,7 @@ class _MineScreenState extends State<MineScreen> {
     final n = b.hours.length;
     final up = b.upcoming;
     final cancelled = b.status == 'cancelled';
-    final label = cancelled ? tr('Отменена') : up ? tr('Активна') : tr('Завершена');
+    final label = cancelled ? tr('Жокко чыгарылган') : up ? tr('Активдүү') : tr('Аякталды');
     return OutCard(
       child: Column(
         children: [
@@ -209,7 +209,7 @@ class _MineScreenState extends State<MineScreen> {
                     : () {
                         final v = store.venue(b.venueId);
                         if (v == null) {
-                          toast(context, tr('Площадка сейчас недоступна'));
+                          toast(context, tr('Аянтча азыр жеткиликсиз'));
                           return;
                         }
                         Navigator.push(context,
@@ -221,7 +221,7 @@ class _MineScreenState extends State<MineScreen> {
                     color: up ? AppColors.dangerBg : m.light,
                     borderRadius: BorderRadius.circular(100),
                   ),
-                  child: Text(up ? tr('Отменить') : tr('Повторить'),
+                  child: Text(up ? tr('Жокко чыгаруу') : tr('Кайталоо'),
                       style: ts(13, w: FontWeight.w700,
                           c: up ? AppColors.danger : m.color)),
                 ),

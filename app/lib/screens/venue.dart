@@ -63,21 +63,21 @@ class _VenueScreenState extends State<VenueScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            tr('Подтвердите бронь'),
+            tr('Бронду ырастаңыз'),
             style: ts(26, w: FontWeight.w800, ls: -0.6),
           ),
           const SizedBox(height: 8),
-          KV(tr('Площадка'), v.name),
-          KV(tr('Дата'), fmtDate(d)),
+          KV(tr('Аянтча'), v.name),
+          KV(tr('Күнү'), fmtDate(d)),
           KV(
-            tr('Время'),
+            tr('Убакыт'),
             '${hh(sel.first)}–${hh(sel.last + 1)} · $n ${hoursWord(n)}',
           ),
-          KV(tr('К оплате на месте'), money(v.price * n), last: true),
+          KV(tr('Ордунда төлөнөт'), money(v.price * n), last: true),
           const SizedBox(height: 16),
           StatefulBuilder(
             builder: (_, setSheet) => GradBtn(
-              text: busy ? tr('Подождите…') : tr('Подтвердить'),
+              text: busy ? tr('Күтө туруңуз…') : tr('Ырастоо'),
               gradient: m.g,
               glow: m.glow,
               onTap: () async {
@@ -104,7 +104,7 @@ class _VenueScreenState extends State<VenueScreen> {
           TextButton(
             onPressed: () => Navigator.pop(sheetCtx),
             child: Text(
-              tr('Отмена'),
+              tr('Баш тартуу'),
               style: ts(14, w: FontWeight.w600, c: AppColors.ink2),
             ),
           ),
@@ -137,7 +137,7 @@ class _VenueScreenState extends State<VenueScreen> {
                       _title(),
                       const SizedBox(height: Sp.xl),
                       Sec(
-                        tr('Дата'),
+                        tr('Күнү'),
                         action: '${monthName(d0.month, monthsNom)} ${d0.year}',
                       ),
                       const SizedBox(height: 6),
@@ -145,33 +145,33 @@ class _VenueScreenState extends State<VenueScreen> {
                       KeyedSubtree(
                         key: _slotsKey,
                         child: Sec(
-                          tr('Время'),
+                          tr('Убакыт'),
                           action: !store.hasSlots(v.id, day)
                               ? null
                               : free > 0
-                                  ? trf('Свободно: {n}', {'n': free})
-                                  : tr('Мест нет'),
+                                  ? trf('Бош: {n}', {'n': free})
+                                  : tr('Орун жок'),
                           actionColor: AppColors.ink2,
                         ),
                       ),
                       const SizedBox(height: 14),
                       _slots(free),
                       const SizedBox(height: Sp.xl),
-                      Text(tr('О площадке'), style: ts(17, w: FontWeight.w700)),
+                      Text(tr('Аянтча жөнүндө'), style: ts(17, w: FontWeight.w700)),
                       const SizedBox(height: Sp.m),
                       _cats(),
                       if (v.amenities.isNotEmpty) ...[
                         const SizedBox(height: Sp.xl),
-                        Text(tr('Удобства'), style: ts(17, w: FontWeight.w700)),
+                        Text(tr('Ыңгайлуулуктар'), style: ts(17, w: FontWeight.w700)),
                         const SizedBox(height: Sp.m),
                         _amenities(),
                       ],
                       const SizedBox(height: Sp.xl),
-                      Text(tr('Расположение'), style: ts(17, w: FontWeight.w700)),
+                      Text(tr('Жайгашкан жери'), style: ts(17, w: FontWeight.w700)),
                       const SizedBox(height: Sp.m),
                       _location(),
                       const SizedBox(height: Sp.xl),
-                      Text(tr('Контакты'), style: ts(17, w: FontWeight.w700)),
+                      Text(tr('Байланыш'), style: ts(17, w: FontWeight.w700)),
                       const SizedBox(height: Sp.m),
                       _contact(),
                     ],
@@ -219,7 +219,7 @@ class _VenueScreenState extends State<VenueScreen> {
           top: Sp.m,
           left: Sp.l,
           child: _round(Icons.chevron_left_rounded, () => Navigator.pop(context),
-              label: tr('Закрыть')),
+              label: tr('Жабуу')),
         ),
         Positioned(
           top: Sp.m,
@@ -228,7 +228,7 @@ class _VenueScreenState extends State<VenueScreen> {
             fav ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
             () => store.toggleFav(v.id),
             color: fav ? m.color : AppColors.ink,
-            label: tr('Избранное'),
+            label: tr('Тандалмалар'),
           ),
         ),
         Positioned(
@@ -240,7 +240,7 @@ class _VenueScreenState extends State<VenueScreen> {
               color: AppColors.ink,
               borderRadius: BorderRadius.circular(Rd.pill),
             ),
-            child: Text('${v.price} ${tr('сом/ч')}',
+            child: Text('${v.price} ${tr('сом/саат')}',
                 style: ts(13, w: FontWeight.w600, c: Colors.white)),
           ),
         ),
@@ -265,7 +265,7 @@ class _VenueScreenState extends State<VenueScreen> {
                 children: [
                   const Icon(Icons.star_rounded, size: 20, color: AppColors.orange),
                   const SizedBox(width: 2),
-                  Text(v.rate == 0 ? tr('Новая') : '${v.rate}',
+                  Text(v.rate == 0 ? tr('Жаңы') : '${v.rate}',
                       style: ts(15, w: FontWeight.w700)),
                 ],
               ),
@@ -329,7 +329,7 @@ class _VenueScreenState extends State<VenueScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      i == 0 ? tr('Сег') : weekdayName(d.weekday, weekdays),
+                      i == 0 ? tr('Бүг') : weekdayName(d.weekday, weekdays),
                       style: ts(
                         12,
                         w: FontWeight.w600,
@@ -366,9 +366,9 @@ class _VenueScreenState extends State<VenueScreen> {
     if (free == 0) {
       return Empty(
         icon: Icons.event_busy_rounded,
-        text: tr('На этот день всё занято'),
+        text: tr('Бул күнгө баары ээленген'),
         action: GradBtn(
-          text: tr('Следующий день'),
+          text: tr('Кийинки күн'),
           gradient: m.g,
           glow: m.glow,
           expand: false,
@@ -378,9 +378,9 @@ class _VenueScreenState extends State<VenueScreen> {
       );
     }
     final groups = [
-      (tr('Утро'), 0, 12),
-      (tr('День'), 12, 17),
-      (tr('Вечер'), 17, 25),
+      (tr('Эртең менен'), 0, 12),
+      (tr('Күндүз'), 12, 17),
+      (tr('Кечинде'), 17, 25),
     ];
     return LayoutBuilder(
       builder: (context, c) {
@@ -460,7 +460,7 @@ class _VenueScreenState extends State<VenueScreen> {
     final (chat, err) = await store.openChat(v);
     if (!mounted) return;
     if (chat == null) {
-      toast(context, err ?? tr('Площадка недоступна'));
+      toast(context, err ?? tr('Аянтча жеткиликсиз'));
       return;
     }
     openChat(context, chat);
@@ -516,7 +516,7 @@ class _VenueScreenState extends State<VenueScreen> {
           Row(
             children: [
               button(
-                tr('Написать владельцу'),
+                tr('Ээсине жазуу'),
                 Icons.chat_bubble_rounded,
                 _openChat,
                 bg: m.light,
@@ -532,14 +532,14 @@ class _VenueScreenState extends State<VenueScreen> {
   Widget _cats() {
     final items = [
       (
-        tr('Покрытие'),
+        tr('Каптама'),
         tr(v.surf),
         0.85,
         const Color(0xFF6259F2),
         Icons.waves_rounded,
       ),
       (
-        tr('Работает'),
+        tr('Иштейт'),
         '${hh(v.open)}–${hh(v.close)}',
         0.7,
         const Color(0xFFFF7A1A),
@@ -548,7 +548,7 @@ class _VenueScreenState extends State<VenueScreen> {
       (tr('Формат'), v.cap, 0.6, const Color(0xFFF0A00C), Icons.groups_rounded),
       (
         tr('Рейтинг'),
-        v.rate == 0 ? tr('Пока нет') : trf('{n} из 5', {'n': v.rate}),
+        v.rate == 0 ? tr('Азырынча жок') : trf('5тен {n}', {'n': v.rate}),
         v.rate / 5,
         const Color(0xFFEE4D79),
         Icons.star_rounded,
@@ -622,7 +622,7 @@ class _VenueScreenState extends State<VenueScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(tr('Цена за час'), style: ts(12, c: AppColors.ink2)),
+              Text(tr('Саатына баасы'), style: ts(12, c: AppColors.ink2)),
               Text(money(v.price), style: ts(20, w: FontWeight.w800, ls: -0.4)),
             ],
           ),
@@ -645,7 +645,7 @@ class _VenueScreenState extends State<VenueScreen> {
                   color: m.light,
                   borderRadius: BorderRadius.circular(Rd.l),
                 ),
-                child: Text(tr('Выберите время'),
+                child: Text(tr('Убакытты тандаңыз'),
                     style: ts(16, w: FontWeight.w700, c: readable(m.color, m.light))),
               ),
             ),
@@ -702,9 +702,9 @@ class _VenueScreenState extends State<VenueScreen> {
                 GestureDetector(
                   onTap: () async {
                     final ok = await openUrl(mapsUri(v.addr));
-                    if (!ok && mounted) toast(context, tr('Не удалось открыть'));
+                    if (!ok && mounted) toast(context, tr('Ачуу мүмкүн болгон жок'));
                   },
-                  child: Text(tr('Показать на карте'),
+                  child: Text(tr('Картадан көрүү'),
                       style: ts(13, w: FontWeight.w700, c: AppColors.pri)),
                 ),
               ],
@@ -751,7 +751,7 @@ class _VenueScreenState extends State<VenueScreen> {
           const SizedBox(width: 16),
           Expanded(
             child: GradBtn(
-              text: tr('Забронировать'),
+              text: tr('Брондоо'),
               gradient: m.g,
               glow: m.glow,
               onTap: openConfirm,

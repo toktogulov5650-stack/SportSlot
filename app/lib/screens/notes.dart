@@ -16,13 +16,13 @@ class NotesScreen extends StatelessWidget {
       builder: (context, _) => ListView(
         padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
         children: [
-          Text(tr('Уведомления'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
+          Text(tr('Билдирмелер'), style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
           const SizedBox(height: 22),
           if (store.myNotes.isEmpty)
             Empty(
               icon: Icons.notifications_none_rounded,
-              text: tr('Пока тишина'),
-              hint: tr('Здесь появятся брони и новости'),
+              text: tr('Азырынча тынч'),
+              hint: tr('Бул жерде брондор жана жаңылыктар пайда болот'),
             )
           else
             for (final (i, n) in store.myNotes.indexed) ...[

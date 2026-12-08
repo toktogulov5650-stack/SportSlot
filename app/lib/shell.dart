@@ -41,10 +41,10 @@ class Shell extends StatelessWidget {
               Icons.person_outline_rounded,
             ],
             labels: [
-              tr('Главная'),
-              tr('Турниры'),
+              tr('Башкы'),
+              tr('Турнирлер'),
               tr('Бронь'),
-              tr('Оповещения'),
+              tr('Кабар'),
               tr('Профиль'),
             ],
             index: tab,

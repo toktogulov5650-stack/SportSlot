@@ -64,7 +64,7 @@ class Venue {
   });
 
   List<int> get hours => List.generate(close - open, (i) => open + i);
-  String get ratingLabel => rate == 0 ? tr('Новая') : '★ $rate';
+  String get ratingLabel => rate == 0 ? tr('Жаңы') : '★ $rate';
 
   factory Venue.fromJson(Map<String, dynamic> j) {
     final nf = j['next_free'] as Map<String, dynamic>?;

@@ -37,7 +37,7 @@ class Api {
       final streamed = await request.send().timeout(const Duration(seconds: 120));
       response = await http.Response.fromStream(streamed);
     } on Exception {
-      throw ApiException(tr('Нет связи с сервером. Проверьте интернет'));
+      throw ApiException(tr('Серверге байланыш жок. Интернетти текшериңиз'));
     }
 
     dynamic data;
@@ -51,11 +51,11 @@ class Api {
     final code = response.statusCode;
     if (code >= 200 && code < 300) return data;
     if (code == 401 && token != null) {
-      throw ApiException(tr('Войдите заново'), unauthorized: true);
+      throw ApiException(tr('Кайра кириңиз'), unauthorized: true);
     }
     final text = data is Map ? (data['error'] ?? data['detail']) : null;
     throw ApiException(text != null
         ? tr(text.toString())
-        : trf('Ошибка сервера ({code})', {'code': code}));
+        : trf('Сервер катасы ({code})', {'code': code}));
   }
 }

@@ -54,12 +54,12 @@ class PhotoField extends StatelessWidget {
               ),
               const SizedBox(height: Sp.s),
               Text(
-                tr('Добавить фото'),
+                tr('Сүрөт кошуу'),
                 style: ts(14, w: FontWeight.w700, c: AppColors.ink2),
               ),
               const SizedBox(height: 2),
               Text(
-                tr('JPG, PNG или WebP, до 5 МБ'),
+                tr('JPG, PNG же WebP, 5 МБга чейин'),
                 style: ts(12, c: AppColors.ink2),
               ),
             ],
@@ -86,10 +86,10 @@ class PhotoField extends StatelessWidget {
               bottom: Sp.s + 2,
               child: Row(
                 children: [
-                  _pill(tr('Заменить'), Icons.edit_rounded, _pick),
+                  _pill(tr('Алмаштыруу'), Icons.edit_rounded, _pick),
                   const SizedBox(width: Sp.s),
                   _pill(
-                    tr('Убрать'),
+                    tr('Алып салуу'),
                     Icons.delete_outline_rounded,
                     () => onChanged(null),
                   ),

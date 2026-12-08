@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(tr('Найдите площадку'),
+                        Text(tr('Аянтчаны табыңыз'),
                             style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
                       ],
                     ),
@@ -93,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               })),
                       const SizedBox(width: Sp.s),
                     ],
-                    PickChip(tr('Избранные'),
+                    PickChip(tr('Тандалгандар'),
                         on: favOnly,
                         gradient: const LinearGradient(
                             colors: [Color(0xFF7C79F8), Color(0xFF5B54F0)]),
@@ -119,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.cloud_off_rounded,
                   text: store.error!,
                   action: GradBtn(
-                    text: tr('Повторить'),
+                    text: tr('Кайталоо'),
                     gradient: sportMeta['Футбол']!.g,
                     glow: sportMeta['Футбол']!.glow,
                     expand: false,
@@ -130,10 +130,10 @@ class _HomeScreenState extends State<HomeScreen> {
               else if (list.isEmpty)
                 Empty(
                   icon: Icons.search_rounded,
-                  text: favOnly ? tr('В избранном пока пусто') : tr('Ничего не найдено'),
+                  text: favOnly ? tr('Тандалмаларда азырынча бош') : tr('Эч нерсе табылган жок'),
                   hint: favOnly
-                      ? tr('Нажмите на закладку у площадки, чтобы сохранить её')
-                      : tr('Попробуйте другой запрос или вид спорта'),
+                      ? tr('Сактоо үчүн аянтчанын жанындагы белгини басыңыз')
+                      : tr('Башка сурамды же спорт түрүн байкап көрүңүз'),
                 )
               else
                 for (final (i, v) in list.indexed) ...[
@@ -167,7 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   isDense: true,
-                  hintText: tr('Поиск площадки'),
+                  hintText: tr('Аянтча издөө'),
                   hintStyle: ts(15, c: AppColors.ink3),
                 ),
               ),
@@ -194,7 +194,7 @@ class _NextBooking extends StatelessWidget {
     final m = sportMeta[b.sport]!;
     final today = b.dk == dkOf(dayAt(0));
     final tomorrow = b.dk == dkOf(dayAt(1));
-    final when = today ? tr('Сегодня') : tomorrow ? tr('Завтра') : fmtDate(b.day);
+    final when = today ? tr('Бүгүн') : tomorrow ? tr('Эртең') : fmtDate(b.day);
     return GestureDetector(
       onTap: () => store.tab.value = 2,
       child: Container(
@@ -226,7 +226,7 @@ class _NextBooking extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('Ближайшая бронь'),
+                  Text(tr('Эң жакынкы бронь'),
                       style: ts(12, c: Colors.white.withValues(alpha: 0.85))),
                   const SizedBox(height: 2),
                   Text(b.venueName,
@@ -272,8 +272,8 @@ class _VenueCard extends StatelessWidget {
                     toast(
                         context,
                         store.favs.contains(v.id)
-                            ? tr('Добавлено в избранное')
-                            : tr('Убрано из избранного'));
+                            ? tr('Тандалмаларга кошулду')
+                            : tr('Тандалмалардан алынды'));
                   },
                   child: Container(
                     width: 36,
@@ -295,7 +295,7 @@ class _VenueCard extends StatelessWidget {
                     color: AppColors.ink,
                     borderRadius: BorderRadius.circular(Rd.pill),
                   ),
-                  child: Text('${v.price} ${tr('сом/ч')}',
+                  child: Text('${v.price} ${tr('сом/саат')}',
                       style: ts(13, w: FontWeight.w600, c: Colors.white)),
                 ),
               ),
@@ -313,7 +313,7 @@ class _VenueCard extends StatelessWidget {
               const SizedBox(width: Sp.s),
               const Icon(Icons.star_rounded, size: 18, color: AppColors.orange),
               const SizedBox(width: 2),
-              Text(v.rate == 0 ? tr('Новая') : '${v.rate}',
+              Text(v.rate == 0 ? tr('Жаңы') : '${v.rate}',
                   style: ts(14, w: FontWeight.w600)),
             ],
           ),
@@ -324,7 +324,7 @@ class _VenueCard extends StatelessWidget {
               style: ts(13, c: AppColors.ink2)),
           const SizedBox(height: Sp.s),
           Text(
-            nf != null ? trf('Свободно: {n}', {'n': nf}) : tr('Нет мест на неделю'),
+            nf != null ? trf('Бош: {n}', {'n': nf}) : tr('Жумага бош орун жок'),
             style: ts(13, w: FontWeight.w600,
                 c: nf != null ? AppColors.success : AppColors.ink2),
           ),

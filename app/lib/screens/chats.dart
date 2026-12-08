@@ -113,8 +113,8 @@ class _ChatsScreenState extends State<ChatsScreen> {
                   if (items.isEmpty)
                     Empty(
                         icon: Icons.chat_bubble_outline_rounded,
-                        text: tr('Пока нет сообщений'),
-                        hint: tr('Напишите владельцу со страницы площадки'))
+                        text: tr('Азырынча кабарлар жок'),
+                        hint: tr('Ээсине аянтчанын баракчасынан жазыңыз'))
                   else
                     for (final (i, c) in items.indexed) ...[
                       FadeSlideIn(index: i, child: _ChatTile(c, onTap: () => openChat(context, c))),
@@ -154,7 +154,7 @@ class _ChatTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: ts(15, w: FontWeight.w700)),
                 const SizedBox(height: 3),
-                Text('${c.lastMine ? tr('Вы: ') : ''}${c.lastText}',
+                Text('${c.lastMine ? tr('Сиз: ') : ''}${c.lastText}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ts(13,
@@ -268,7 +268,7 @@ class _ChatScreenState extends State<ChatScreen> {
       input.clear();
       _toEnd();
     } else {
-      toast(context, err ?? tr('Нет связи с сервером. Проверьте интернет'));
+      toast(context, err ?? tr('Серверге байланыш жок. Интернетти текшериңиз'));
     }
   }
 
@@ -323,7 +323,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               const Icon(Icons.chat_bubble_outline_rounded,
                                   size: 44, color: AppColors.ink3),
                               const SizedBox(height: 12),
-                              Text(tr('Напишите первое сообщение'),
+                              Text(tr('Биринчи кабарды жазыңыз'),
                                   style: ts(15, c: AppColors.ink2)),
                             ],
                           ),
@@ -376,7 +376,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   counterText: '',
-                  hintText: tr('Сообщение'),
+                  hintText: tr('Кабар'),
                   hintStyle: ts(15, c: AppColors.ink3),
                   contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 ),
