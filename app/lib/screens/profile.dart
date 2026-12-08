@@ -24,7 +24,12 @@ class ProfileScreen extends StatelessWidget {
           stats = [
             ('${store.ownerVenues.length}', tr('Площадок')),
             ('$all', tr('Броней')),
-            (money(store.ownerWeekRevenue).replaceAll(' сом', ''), tr('За неделю')),
+            (
+              store.ownerStats == null
+                  ? '—'
+                  : money(store.ownerStats!.weekRevenue).replaceAll(' сом', ''),
+              tr('За неделю')
+            ),
           ];
         } else {
           final done = store.myBookings.where((b) => b.status == 'active').toList();

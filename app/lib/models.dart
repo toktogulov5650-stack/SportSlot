@@ -275,3 +275,21 @@ class ChatMessage {
         DateTime.parse(j['created_at']).toLocal(),
       );
 }
+
+/// Цифры главного экрана владельца. Считает сервер (адрес /owner/stats/).
+class OwnerStats {
+  final int venuesTotal, venuesActive, today, weekRevenue;
+  const OwnerStats({
+    required this.venuesTotal,
+    required this.venuesActive,
+    required this.today,
+    required this.weekRevenue,
+  });
+
+  factory OwnerStats.fromJson(Map<String, dynamic> j) => OwnerStats(
+        venuesTotal: j['venues_total'],
+        venuesActive: j['venues_active'],
+        today: j['today'],
+        weekRevenue: j['week_revenue'],
+      );
+}

@@ -18,11 +18,15 @@ class OwnerVenuesScreen extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final list = store.ownerVenues;
-        final active = list.where((v) => v.active).length;
+        final s = store.ownerStats;
         final stats = [
-          (tr('Площадок'), '$active/${list.length}', ''),
-          (tr('Сегодня'), '${store.ownerTodayCount}', ''),
-          (tr('За 7 дней'), money(store.ownerWeekRevenue).replaceAll(' сом', ''), tr('сом')),
+          (tr('Площадок'), s == null ? '—' : '${s.venuesActive}/${s.venuesTotal}', ''),
+          (tr('Сегодня'), s == null ? '—' : '${s.today}', ''),
+          (
+            tr('За 7 дней'),
+            s == null ? '—' : money(s.weekRevenue).replaceAll(' сом', ''),
+            s == null ? '' : tr('сом')
+          ),
         ];
         return ListView(
           padding: const EdgeInsets.fromLTRB(Sp.l, Sp.l, Sp.l, Sp.xl),
@@ -34,11 +38,6 @@ class OwnerVenuesScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(store.me?.name ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ts(13, c: AppColors.ink2)),
-                      const SizedBox(height: Sp.xs),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,

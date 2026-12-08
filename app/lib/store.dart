@@ -89,6 +89,7 @@ class AppStore extends ChangeNotifier {
   List<Note> notes = [];
   List<Tournament> tournaments = [];
   List<Chat> chats = [];
+  OwnerStats? ownerStats;
   Timer? _chatTimer;
 
   final Map<String, List<SlotInfo>> _slots = {};
@@ -115,17 +116,6 @@ class AppStore extends ChangeNotifier {
       if (b.id == id) return b;
     }
     return null;
-  }
-
-  int get ownerTodayCount => bookings
-      .where((b) => b.status == 'active' && b.dk == dkOf(dayAt(0)))
-      .length;
-
-  int get ownerWeekRevenue {
-    final to = dayAt(7);
-    return bookings
-        .where((b) => b.upcoming && b.start.isBefore(to))
-        .fold<int>(0, (s, b) => s + b.price);
   }
 
   String? nextFree(int venueId) {
@@ -184,6 +174,7 @@ class AppStore extends ChangeNotifier {
     chats = [];
     api.token = null;
     me = null;
+    ownerStats = null;
     tournaments = [];
     venues = [];
     bookings = [];
@@ -270,8 +261,19 @@ class AppStore extends ChangeNotifier {
       }
       error = e.message;
     }
+    if (me?.isOwner ?? false) await _loadOwnerStats();
     loading = false;
     notifyListeners();
+  }
+
+  /// Цифры владельца считает сервер. Если запрос не удался, на экране остаются прочерки.
+  Future<void> _loadOwnerStats() async {
+    try {
+      final r = await api.get('/owner/stats/');
+      ownerStats = OwnerStats.fromJson(r as Map<String, dynamic>);
+    } on ApiException {
+      ownerStats = null;
+    }
   }
 
   // ---------------------------------------------------------------- чат

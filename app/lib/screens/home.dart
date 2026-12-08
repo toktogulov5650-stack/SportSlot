@@ -28,14 +28,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  String get hello {
-    final h = DateTime.now().hour;
-    if (h < 6) return tr('Доброй ночи');
-    if (h < 12) return tr('Доброе утро');
-    if (h < 18) return tr('Добрый день');
-    return tr('Добрый вечер');
-  }
-
   List<Venue> _filtered() {
     var list = store.activeVenues;
     if (favOnly) {
@@ -74,11 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('$hello, ${store.me?.name ?? ''}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ts(13, c: AppColors.ink2)),
-                        const SizedBox(height: Sp.xs),
                         Text(tr('Найдите площадку'),
                             style: ts(28, w: FontWeight.w800, ls: -0.8, h: 1.15)),
                       ],
