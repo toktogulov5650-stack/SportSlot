@@ -21,7 +21,7 @@ class OwnerVenuesScreen extends StatelessWidget {
         final s = store.ownerStats;
         final stats = [
           (tr('Аянтча'), s == null ? '—' : '${s.venuesActive}/${s.venuesTotal}', ''),
-          (tr('Бүгүн'), s == null ? '—' : '${s.today}', ''),
+          (tr('Бугун'), s == null ? '—' : '${s.today}', ''),
           (
             tr('7 күндө'),
             s == null ? '—' : money(s.weekRevenue).replaceAll(' сом', ''),

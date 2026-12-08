@@ -62,6 +62,8 @@ class _ArtPainter extends CustomPainter {
         _volley(canvas, w, h, line, ink);
       case 'Баскетбол':
         _basket(canvas, w, h, line, ink);
+      case 'Бильярд':
+        _billiards(canvas, w, h, line, ink);
       default:
         _football(canvas, w, h, line, ink);
     }
@@ -156,6 +158,35 @@ class _ArtPainter extends CustomPainter {
     _ball(c, Offset(w * 0.3, h * 0.55), h * 0.16, ink, _Seam.basket);
   }
 
+  void _billiards(Canvas c, double w, double h, Paint line, Color ink) {
+    final r = Rect.fromLTRB(w * 0.08, h * 0.14, w * 0.92, h * 0.86);
+    c.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(Rd.m)), line);
+    // лузы: четыре угла и две средние
+    final pocket = Paint()..color = m.color.withValues(alpha: 0.5);
+    final pr = h * 0.04;
+    for (final p in [
+      r.topLeft, r.topRight, r.bottomLeft, r.bottomRight,
+      Offset(w / 2, r.top), Offset(w / 2, r.bottom),
+    ]) {
+      c.drawCircle(p, pr, pocket);
+    }
+    // линия «дома» и точка пирамиды
+    c.drawLine(Offset(w * 0.3, r.top + h * 0.04), Offset(w * 0.3, r.bottom - h * 0.04), line);
+    final dot = Paint()..color = m.color.withValues(alpha: 0.5);
+    c.drawCircle(Offset(w * 0.66, h * 0.5), h * 0.014, dot);
+    // шары: пирамида справа и биток слева
+    final br = h * 0.07;
+    final ox = w * 0.66;
+    for (var col = 0; col < 3; col++) {
+      for (var row = 0; row <= col; row++) {
+        final x = ox + col * br * 1.75;
+        final y = h * 0.5 + (row - col / 2) * br * 2.05;
+        _ball(c, Offset(x, y), br, ink, _Seam.billiard);
+      }
+    }
+    _ball(c, Offset(w * 0.2, h * 0.5), br, ink, _Seam.billiard);
+  }
+
   // ---------------------------------------------------------------- мячи
 
   void _ball(Canvas c, Offset o, double r, Color ink, _Seam seam) {
@@ -191,6 +222,8 @@ class _ArtPainter extends CustomPainter {
         c.drawArc(Rect.fromCircle(center: o.translate(0, -r * 1.2), radius: r * 1.1), 0.5, 2.1, false, stroke);
         c.drawArc(Rect.fromCircle(center: o.translate(-r * 1.1, r * 0.7), radius: r * 1.1), -1.1, 1.5, false, stroke);
         c.drawArc(Rect.fromCircle(center: o.translate(r * 1.1, r * 0.7), radius: r * 1.1), math.pi - 0.4, 1.5, false, stroke);
+      case _Seam.billiard:
+        c.drawCircle(o, r * 0.42, stroke);
       case _Seam.basket:
         c.drawLine(Offset(o.dx, o.dy - r), Offset(o.dx, o.dy + r), stroke);
         c.drawLine(Offset(o.dx - r, o.dy), Offset(o.dx + r, o.dy), stroke);
@@ -204,4 +237,4 @@ class _ArtPainter extends CustomPainter {
   bool shouldRepaint(covariant _ArtPainter old) => old.sport != sport;
 }
 
-enum _Seam { soccer, tennis, volley, basket }
+enum _Seam { soccer, tennis, volley, basket, billiard }

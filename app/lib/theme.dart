@@ -59,6 +59,9 @@ const sportMeta = <String, SportMeta>{
   'Баскетбол': SportMeta('Баскетбол', Icons.sports_basketball,
       [Color(0xFFEE5C85), Color(0xFFD83B68)], Color(0x73F2557F),
       Color(0xFFEE4D79), Color(0xFFFFE8EF)),
+  'Бильярд': SportMeta('Бильярд', Icons.filter_8_rounded,
+      [Color(0xFF2FA878), Color(0xFF0F7F58)], Color(0x802FA878),
+      Color(0xFF1E8F66), Color(0xFFE1F5EC)),
 };
 
 ThemeData buildTheme() {
